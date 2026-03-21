@@ -1,1033 +1,2591 @@
 <!DOCTYPE html>
 <html lang="cs">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Oliverova Dino Logopedie 🦕</title>
-<style>
-  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background: linear-gradient(135deg, #2d8a4e 0%, #1a6b3c 50%, #145530 100%);
-    min-height: 100vh;
-    overflow-x: hidden;
-    user-select: none;
-    -webkit-user-select: none;
-  }
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Olidinopédie - Cvičení na řeč 🦕</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-  .screen { display: none; min-height: 100vh; padding: 15px; }
-  .screen.active { display: flex; flex-direction: column; align-items: center; }
+        :root {
+            --primary: #4CAF50;
+            --primary-dark: #388E3C;
+            --primary-light: #81C784;
+            --secondary: #FFB74D;
+            --success: #66BB6A;
+            --error: #EF5350;
+            --text-dark: #2C3E50;
+            --text-light: #ECEFF1;
+            --border-radius: 22px;
+            --shadow: 0 8px 32px rgba(0,0,0,0.15);
+        }
 
-  /* ===== HERO ===== */
-  .hero { text-align: center; padding: 20px 15px 5px; }
-  .hero h1 {
-    font-size: 2.5em; color: #fff;
-    text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
-    margin-bottom: 2px;
-  }
-  .hero .subtitle { font-size: 1.2em; color: rgba(255,255,255,0.85); }
-  .hero .mascot { font-size: 4.5em; margin: 5px 0; animation: dinoBounce 2s infinite; }
-  @keyframes dinoBounce {
-    0%,100% { transform: translateY(0) rotate(0deg); }
-    25% { transform: translateY(-12px) rotate(-3deg); }
-    75% { transform: translateY(-5px) rotate(3deg); }
-  }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #4CAF50 0%, #81C784 100%);
+            min-height: 100vh;
+            color: var(--text-dark);
+            padding: 20px;
+            overflow: hidden;
+        }
 
-  /* ===== MENU ===== */
-  .menu-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    max-width: 600px; width: 100%; padding: 8px;
-  }
-  .menu-card {
-    background: #fff; border-radius: 22px; padding: 18px 10px;
-    text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-    cursor: pointer; transition: transform 0.2s; border: 3px solid transparent;
-    position: relative; overflow: hidden;
-  }
-  .menu-card:active { transform: scale(0.95); }
-  .menu-card .icon { font-size: 2.8em; margin-bottom: 4px; }
-  .menu-card .label { font-size: 0.95em; font-weight: 700; color: #333; line-height: 1.3; }
-  .menu-card .dino-badge {
-    position: absolute; top: 5px; right: 8px; font-size: 1.2em;
-  }
-  .menu-card:nth-child(1) { border-color: #FF6B6B; }
-  .menu-card:nth-child(2) { border-color: #4ECDC4; }
-  .menu-card:nth-child(3) { border-color: #FFE66D; }
-  .menu-card:nth-child(4) { border-color: #A8E6CF; }
-  .menu-card:nth-child(5) { border-color: #DDA0DD; }
-  .menu-card:nth-child(6) { border-color: #87CEEB; }
-  .menu-card:nth-child(7) { border-color: #FFA07A; }
-  .menu-card:nth-child(8) { border-color: #98FB98; }
-  .menu-card:nth-child(9) { border-color: #F0E68C; }
-  .menu-card:nth-child(10) { border-color: #DEB887; }
-  .menu-card.full-width { grid-column: 1 / -1; }
+        #app {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            gap: 20px;
+        }
 
-  /* ===== TOPBAR ===== */
-  .topbar {
-    display: flex; align-items: center; justify-content: space-between;
-    width: 100%; max-width: 700px; margin-bottom: 12px;
-  }
-  .btn-back {
-    background: rgba(255,255,255,0.25); border: none; color: #fff;
-    font-size: 1.3em; padding: 8px 14px; border-radius: 14px;
-    cursor: pointer; font-weight: 700;
-  }
-  .btn-back:active { background: rgba(255,255,255,0.4); }
-  .topbar h2 { color: #fff; font-size: 1.3em; text-shadow: 2px 2px 4px rgba(0,0,0,0.2); }
-  .score-display {
-    background: rgba(255,255,255,0.25); padding: 6px 14px;
-    border-radius: 14px; color: #fff; font-weight: 700; font-size: 1em;
-  }
+        .screen {
+            display: none;
+            flex: 1;
+            flex-direction: column;
+            overflow-y: auto;
+            animation: fadeIn 0.3s ease-in;
+        }
 
-  /* ===== EXERCISE ===== */
-  .exercise-area {
-    background: #fff; border-radius: 28px; padding: 25px;
-    max-width: 700px; width: 100%; min-height: 380px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
-    display: flex; flex-direction: column; align-items: center;
-    justify-content: center; gap: 15px;
-  }
-  .big-emoji { font-size: 5em; }
-  .big-letter {
-    font-size: 4.5em; font-weight: 900;
-    background: linear-gradient(135deg, #FF6B6B, #FFE66D);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
-  }
-  .instruction { font-size: 1.3em; color: #555; text-align: center; line-height: 1.4; font-weight: 600; }
-  .word-display { font-size: 2em; font-weight: 800; color: #333; letter-spacing: 2px; }
-  .highlight { color: #FF6B6B; }
+        .screen.active {
+            display: flex;
+        }
 
-  /* ===== BUTTONS ===== */
-  .options-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
-    width: 100%; max-width: 500px;
-  }
-  .options-grid-3 { grid-template-columns: 1fr 1fr 1fr; }
-  .option-btn {
-    background: #f0f4ff; border: 3px solid #e0e5f0; border-radius: 18px;
-    padding: 16px; font-size: 1.2em; cursor: pointer; transition: all 0.2s;
-    text-align: center; font-weight: 600; color: #333;
-  }
-  .option-btn .opt-emoji { font-size: 2.2em; display: block; margin-bottom: 4px; }
-  .option-btn:active { transform: scale(0.95); }
-  .option-btn.correct { background: #d4edda; border-color: #28a745; animation: pulse 0.5s; }
-  .option-btn.wrong { background: #f8d7da; border-color: #dc3545; animation: shake 0.5s; }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
 
-  @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
-  @keyframes shake { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-8px)} 75%{transform:translateX(8px)} }
+        /* HOME SCREEN */
+        .home-header {
+            text-align: center;
+            padding: 30px 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
 
-  .btn-next {
-    background: linear-gradient(135deg, #2d8a4e, #1a6b3c);
-    color: #fff; border: none; padding: 14px 40px; border-radius: 18px;
-    font-size: 1.2em; font-weight: 700; cursor: pointer;
-    box-shadow: 0 5px 15px rgba(45,138,78,0.4); margin-top: 8px;
-  }
-  .btn-next:active { transform: scale(0.95); }
-  .btn-same-diff {
-    padding: 18px 30px; font-size: 1.4em; min-width: 130px;
-  }
+        .dino-mascot {
+            font-size: 120px;
+            margin: 20px 0;
+            animation: bounce 2s infinite;
+        }
 
-  /* ===== MOUTH ===== */
-  .mouth-exercise { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-  .mouth-img { font-size: 7em; }
-  .mouth-desc { font-size: 1.2em; color: #555; text-align: center; max-width: 400px; line-height: 1.5; }
-  .mouth-title { font-size: 1.6em; font-weight: 800; color: #333; }
-  .step-counter { font-size: 0.95em; color: #999; font-weight: 600; }
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
 
-  /* ===== RESULTS ===== */
-  .result-area { text-align: center; }
-  .result-area .big-emoji { animation: dinoBounce 1s infinite; }
-  .result-text { font-size: 1.8em; font-weight: 800; color: #333; margin: 8px 0; }
-  .result-score { font-size: 1.2em; color: #666; margin-bottom: 10px; }
+        .child-name {
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 10px 0;
+        }
 
-  /* ===== LETTER BUILDER ===== */
-  .letter-slots { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-  .letter-slot {
-    width: 50px; height: 58px; border: 3px dashed #ccc; border-radius: 12px;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.8em; font-weight: 800; color: #333; background: #f8f9fa;
-  }
-  .letter-slot.filled { border-style: solid; border-color: #4ECDC4; background: #e8faf8; }
-  .letter-slot.current { border-color: #FF6B6B; background: #fff5f5; animation: pulse 1s infinite; }
-  .letter-choices { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .letter-choice {
-    width: 54px; height: 54px; border: 3px solid #e0e5f0; border-radius: 14px;
-    background: #f0f4ff; font-size: 1.6em; font-weight: 800; color: #333;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-  }
-  .letter-choice:active { transform: scale(0.9); }
-  .letter-choice.used { opacity: 0.3; pointer-events: none; }
+        .egg-counter {
+            font-size: 1.5em;
+            color: var(--text-dark);
+            margin: 15px 0;
+        }
 
-  /* ===== TONGUE TWISTERS ===== */
-  .twister-text {
-    font-size: 1.6em; font-weight: 700; color: #333; text-align: center;
-    line-height: 1.6; max-width: 500px;
-  }
-  .twister-text .hl { color: #FF6B6B; font-size: 1.1em; }
+        .eggs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin: 15px 0;
+            flex-wrap: wrap;
+        }
 
-  /* ===== FIND DIFFERENCES (SVG DINOS) ===== */
-  .dino-row {
-    display: flex; gap: 20px; justify-content: center; align-items: center; flex-wrap: wrap;
-  }
-  .dino-card {
-    background: #f8f9fa; border: 3px solid #e0e5f0; border-radius: 20px;
-    padding: 15px; text-align: center; min-width: 140px;
-    font-size: 5em; line-height: 1.1; cursor: pointer; transition: all 0.2s;
-  }
-  .dino-card:active { transform: scale(0.95); }
-  .dino-card.selected { border-color: #667eea; background: #f0f4ff; }
-  .dino-card-label { font-size: 0.18em; font-weight: 700; color: #666; display: block; margin-top: 5px; }
+        .egg {
+            font-size: 40px;
+            opacity: 0.3;
+            transition: opacity 0.3s;
+        }
 
-  /* ===== SYLLABLE CLAP ===== */
-  .syllable-display {
-    display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin: 10px 0;
-  }
-  .syllable-box {
-    width: 60px; height: 50px; border: 3px solid #e0e5f0; border-radius: 12px;
-    background: #f0f4ff; display: flex; align-items: center; justify-content: center;
-    font-size: 1.5em; font-weight: 700; color: #333; transition: all 0.3s;
-  }
-  .syllable-box.active { background: #FFE66D; border-color: #FFA500; transform: scale(1.1); }
-  .clap-btn {
-    width: 100px; height: 100px; border-radius: 50%; border: 4px solid #FFE66D;
-    background: linear-gradient(135deg, #FFA500, #FFE66D); font-size: 3em;
-    cursor: pointer; display: flex; align-items: center; justify-content: center;
-    box-shadow: 0 5px 20px rgba(255,165,0,0.3); transition: transform 0.1s;
-  }
-  .clap-btn:active { transform: scale(0.9); }
+        .egg.active {
+            opacity: 1;
+            animation: hatch 0.5s ease-in;
+        }
 
-  /* ===== RHYME ===== */
-  .rhyme-word {
-    font-size: 2.5em; font-weight: 900; color: #333;
-    padding: 10px 30px; border-radius: 20px;
-    background: linear-gradient(135deg, #f0f4ff, #e8f0fe); border: 3px solid #667eea;
-  }
+        @keyframes hatch {
+            0% {
+                transform: scale(0.5) rotate(-10deg);
+            }
+            50% {
+                transform: scale(1.2);
+            }
+            100% {
+                transform: scale(1) rotate(0deg);
+            }
+        }
 
-  /* ===== SHADOW MATCHING ===== */
-  .shadow-grid {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; width: 100%; max-width: 400px;
-  }
-  .shadow-btn {
-    background: #1a1a2e; border: 3px solid #333; border-radius: 18px;
-    padding: 15px; font-size: 4em; cursor: pointer; text-align: center;
-    filter: brightness(0) invert(0); transition: all 0.3s; color: #333;
-    display: flex; align-items: center; justify-content: center; min-height: 90px;
-  }
-  .shadow-btn .shadow-emoji {
-    filter: brightness(0); display: inline-block;
-  }
-  .shadow-btn:active { transform: scale(0.95); }
-  .shadow-btn.correct { background: #d4edda; border-color: #28a745; }
-  .shadow-btn.correct .shadow-emoji { filter: none; }
-  .shadow-btn.wrong { background: #f8d7da; border-color: #dc3545; }
+        .dino-collection {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
 
-  /* ===== DINO CATEGORIES ===== */
-  .category-zones {
-    display: flex; gap: 15px; justify-content: center; width: 100%; max-width: 500px;
-  }
-  .category-zone {
-    flex: 1; min-height: 100px; border: 3px dashed #ccc; border-radius: 18px;
-    padding: 10px; text-align: center; background: #f8f9fa; transition: all 0.3s;
-  }
-  .category-zone .zone-label {
-    font-size: 1em; font-weight: 700; color: #666; margin-bottom: 5px;
-  }
-  .category-zone .zone-emoji { font-size: 2em; }
-  .draggable-item {
-    display: inline-block; font-size: 2.5em; padding: 8px; cursor: pointer;
-    transition: transform 0.2s; border-radius: 12px; margin: 3px;
-  }
-  .draggable-item:active { transform: scale(1.2); }
-  .draggable-item.placed { opacity: 0.3; pointer-events: none; }
+        .dino-item {
+            font-size: 50px;
+            animation: shimmer 1.5s infinite;
+        }
 
-  /* ===== PROGRESS BAR ===== */
-  .progress-bar {
-    width: 100%; max-width: 500px; height: 12px; background: #e0e5f0;
-    border-radius: 6px; margin: 5px 0; overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%; background: linear-gradient(90deg, #4ECDC4, #2d8a4e);
-    border-radius: 6px; transition: width 0.5s ease;
-  }
+        @keyframes shimmer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
 
-  /* ===== RESPONSIVE ===== */
-  @media (max-width: 500px) {
-    .hero h1 { font-size: 1.8em; }
-    .hero .mascot { font-size: 3.2em; }
-    .menu-card .icon { font-size: 2.2em; }
-    .menu-card .label { font-size: 0.85em; }
-    .big-emoji { font-size: 3.5em; }
-    .exercise-area { padding: 18px; min-height: 340px; }
-    .word-display { font-size: 1.5em; }
-    .option-btn { padding: 12px; font-size: 1em; }
-    .option-btn .opt-emoji { font-size: 1.8em; }
-    .twister-text { font-size: 1.3em; }
-    .dino-card { font-size: 3.5em; min-width: 100px; padding: 10px; }
-    .shadow-btn { font-size: 3em; }
-    .rhyme-word { font-size: 1.8em; }
-  }
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            flex: 1;
+            overflow-y: auto;
+            padding-bottom: 20px;
+        }
 
-  /* ===== CONFETTI ===== */
-  .confetti-container {
-    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 999; overflow: hidden;
-  }
-  .confetti-piece {
-    position: absolute; width: 12px; height: 12px; top: -20px;
-    border-radius: 3px; animation: confettiFall 3s linear forwards;
-  }
-  @keyframes confettiFall {
-    0% { transform: translateY(0) rotate(0deg); opacity: 1; }
-    100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
-  }
+        .menu-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 140px;
+            font-weight: bold;
+            color: var(--text-dark);
+            border: 3px solid transparent;
+        }
 
-  /* ===== DINO FOOTPRINTS DECORATION ===== */
-  .dino-footer {
-    margin-top: 15px; text-align: center; font-size: 1.5em;
-    opacity: 0.5; letter-spacing: 10px;
-  }
-</style>
+        .menu-card:active {
+            transform: scale(0.95);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .menu-icon {
+            font-size: 50px;
+            margin-bottom: 10px;
+        }
+
+        .menu-text {
+            font-size: 0.95em;
+            line-height: 1.2;
+        }
+
+        /* EXERCISE SCREEN */
+        .exercise-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: white;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .home-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            font-size: 28px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .home-btn:active {
+            background: var(--primary-dark);
+        }
+
+        .score-display {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        .progress-bar {
+            width: 60px;
+            height: 8px;
+            background: #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transition: width 0.3s;
+        }
+
+        .exercise-content {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .exercise-title {
+            font-size: 2em;
+            color: white;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .instruction-text {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+        }
+
+        .image-display {
+            width: 220px;
+            height: 220px;
+            margin: 20px 0;
+            border-radius: var(--border-radius);
+            object-fit: cover;
+            box-shadow: var(--shadow);
+        }
+
+        .emoji-display {
+            font-size: 150px;
+            margin: 20px 0;
+        }
+
+        .word-display {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            font-size: 2.5em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            text-align: center;
+            min-width: 280px;
+            box-shadow: var(--shadow);
+        }
+
+        .button-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 18px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s, box-shadow 0.1s;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+
+        .btn-secondary:active {
+            background: #F9A825;
+        }
+
+        .btn-option {
+            background: white;
+            color: var(--text-dark);
+            border: 3px solid var(--primary);
+            min-height: 80px;
+        }
+
+        .btn-option.correct {
+            background: var(--success);
+            color: white;
+            animation: correctAnswer 0.5s ease;
+        }
+
+        .btn-option.wrong {
+            animation: wrongAnswer 0.5s ease;
+        }
+
+        @keyframes correctAnswer {
+            0%, 100% { transform: scale(1); box-shadow: var(--shadow); }
+            50% { transform: scale(1.05); box-shadow: 0 0 20px rgba(102, 187, 106, 0.8); }
+        }
+
+        @keyframes wrongAnswer {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-10px); }
+            20%, 40%, 60%, 80% { transform: translateX(10px); }
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .option-item {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            cursor: pointer;
+            transition: transform 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 130px;
+            border: 3px solid transparent;
+        }
+
+        .option-item:active {
+            transform: scale(0.95);
+        }
+
+        .option-item.selected {
+            border-color: var(--primary);
+        }
+
+        .option-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 8px;
+        }
+
+        .option-emoji {
+            font-size: 60px;
+            margin-bottom: 8px;
+        }
+
+        .option-text {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+
+        /* CELEBRATION SCREEN */
+        .celebration-screen {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: var(--secondary);
+            animation: confettiFall 2s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .celebration-icon {
+            font-size: 120px;
+            margin: 20px 0;
+            animation: bounce 0.6s;
+        }
+
+        .celebration-text {
+            font-size: 2.5em;
+            color: white;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+            margin: 20px 0;
+        }
+
+        .final-score {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            font-size: 2em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            box-shadow: var(--shadow);
+        }
+
+        .next-exercise-btn {
+            background: var(--primary);
+            color: white;
+            padding: 20px 40px;
+            font-size: 1.4em;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: var(--shadow);
+            transition: transform 0.1s;
+        }
+
+        .next-exercise-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* WARM-UP EXERCISES */
+        .warm-up-instruction {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+        }
+
+        .warm-up-emoji {
+            font-size: 120px;
+            margin: 20px 0;
+        }
+
+        .warm-up-next {
+            background: var(--primary);
+            color: white;
+            padding: 20px 50px;
+            font-size: 1.4em;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            transition: transform 0.1s;
+        }
+
+        .warm-up-next:active {
+            transform: scale(0.98);
+        }
+
+        /* BLOWING CHALLENGE */
+        .candles-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin: 40px 0;
+            max-width: 600px;
+        }
+
+        .candle {
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            user-select: none;
+        }
+
+        .candle:active {
+            transform: scale(0.95);
+        }
+
+        .flame {
+            font-size: 40px;
+            height: 50px;
+            transition: all 0.2s;
+        }
+
+        .candle.blown .flame {
+            display: none;
+        }
+
+        .candle-stick {
+            font-size: 30px;
+        }
+
+        /* ANIMAL SOUNDS */
+        .animal-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .animal-image {
+            width: 250px;
+            height: 250px;
+            border-radius: var(--border-radius);
+            object-fit: cover;
+            box-shadow: var(--shadow);
+        }
+
+        .animal-emoji {
+            font-size: 150px;
+        }
+
+        .play-btn {
+            background: var(--secondary);
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: transform 0.1s;
+        }
+
+        .play-btn:active {
+            transform: scale(0.98);
+        }
+
+        .said-it-btn {
+            background: var(--success);
+            color: white;
+            padding: 15px 30px;
+            font-size: 1.3em;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin-top: 15px;
+            transition: transform 0.1s;
+        }
+
+        .said-it-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* TONGUE EXERCISES */
+        .tongue-instruction {
+            background: white;
+            padding: 20px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin: 20px 0;
+            font-size: 1.4em;
+            box-shadow: var(--shadow);
+            max-width: 500px;
+        }
+
+        .tongue-visual {
+            font-size: 80px;
+            margin: 20px 0;
+            animation: tongueMove 1s ease-in-out infinite;
+        }
+
+        @keyframes tongueMove {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(20px); }
+        }
+
+        /* WORD BUILDER */
+        .word-builder {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .letter-slots {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .letter-slot {
+            width: 50px;
+            height: 60px;
+            border: 3px solid var(--primary);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8em;
+            font-weight: bold;
+            background: white;
+            box-shadow: var(--shadow);
+        }
+
+        .letter-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 400px;
+        }
+
+        .letter-btn {
+            width: 50px;
+            height: 50px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.5em;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s;
+            box-shadow: var(--shadow);
+        }
+
+        .letter-btn:active {
+            transform: scale(0.95);
+        }
+
+        .letter-btn.used {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        /* TONGUE TWISTER */
+        .twister-text {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            font-size: 1.6em;
+            text-align: center;
+            line-height: 1.6;
+            max-width: 500px;
+            box-shadow: var(--shadow);
+            margin: 20px 0;
+        }
+
+        .twister-text .highlight {
+            color: var(--error);
+            font-weight: bold;
+        }
+
+        /* SYLLABLE COUNTING */
+        .syllable-display {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .syllables {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 500px;
+        }
+
+        .syllable {
+            background: white;
+            padding: 15px 25px;
+            border-radius: 12px;
+            font-size: 1.5em;
+            font-weight: bold;
+            color: var(--primary);
+            box-shadow: var(--shadow);
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .clap-btn {
+            background: var(--secondary);
+            color: white;
+            padding: 15px 40px;
+            font-size: 1.4em;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            margin-top: 20px;
+            transition: transform 0.1s;
+        }
+
+        .clap-btn:active {
+            transform: scale(0.98);
+        }
+
+        .clap-counter {
+            font-size: 1.8em;
+            color: white;
+            margin-top: 15px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* SOUND POSITION */
+        .sound-position-options {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 30px;
+        }
+
+        .position-btn {
+            background: white;
+            color: var(--text-dark);
+            padding: 20px;
+            font-size: 1.3em;
+            border: 3px solid var(--primary);
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s;
+            box-shadow: var(--shadow);
+        }
+
+        .position-btn:active {
+            transform: scale(0.98);
+        }
+
+        .position-btn.correct {
+            background: var(--success);
+            color: white;
+        }
+
+        .position-btn.wrong {
+            animation: wrongAnswer 0.5s ease;
+        }
+
+        /* RHYMING */
+        .rhyme-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .rhyme-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 15px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 140px;
+            border: 3px solid transparent;
+        }
+
+        .rhyme-card:active {
+            transform: scale(0.95);
+        }
+
+        .rhyme-card.correct {
+            background: var(--success);
+            color: white;
+            animation: correctAnswer 0.5s ease;
+        }
+
+        .rhyme-card.wrong {
+            animation: wrongAnswer 0.5s ease;
+        }
+
+        .rhyme-emoji {
+            font-size: 50px;
+            margin-bottom: 8px;
+        }
+
+        /* SPOT THE ODD ONE */
+        .odd-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 500px;
+            margin-top: 20px;
+        }
+
+        .odd-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 160px;
+            border: 3px solid transparent;
+        }
+
+        .odd-card:active {
+            transform: scale(0.95);
+        }
+
+        .odd-card.correct {
+            background: var(--success);
+            color: white;
+            animation: correctAnswer 0.5s ease;
+        }
+
+        .odd-card.wrong {
+            animation: wrongAnswer 0.5s ease;
+        }
+
+        .odd-emoji {
+            font-size: 70px;
+            margin-bottom: 10px;
+        }
+
+        /* CATEGORIES */
+        .sorting-area {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            max-width: 600px;
+            margin: 20px 0;
+        }
+
+        .category {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            min-height: 150px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .category-title {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+
+        .category-items {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .category-item {
+            font-size: 40px;
+            background: var(--primary-light);
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+
+        .items-to-sort {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            max-width: 600px;
+            margin: 20px 0;
+        }
+
+        .sort-item {
+            font-size: 50px;
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: var(--shadow);
+            border: 3px solid transparent;
+        }
+
+        .sort-item:active {
+            transform: scale(0.95);
+        }
+
+        .sort-item.selected {
+            border-color: var(--primary);
+            background: var(--primary-light);
+        }
+
+        /* MISSING LETTER */
+        .letter-gap-display {
+            background: white;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            font-size: 2.2em;
+            font-weight: bold;
+            color: var(--primary);
+            margin: 20px 0;
+            text-align: center;
+            min-width: 300px;
+            box-shadow: var(--shadow);
+        }
+
+        .gap-blank {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 3px dashed var(--primary);
+            margin: 0 5px;
+            vertical-align: middle;
+        }
+
+        .letter-gap-options {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+            margin-top: 20px;
+        }
+
+        .letter-gap-btn {
+            background: white;
+            color: var(--text-dark);
+            padding: 15px;
+            font-size: 1.3em;
+            border: 3px solid var(--primary);
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.1s;
+            box-shadow: var(--shadow);
+        }
+
+        .letter-gap-btn:active {
+            transform: scale(0.95);
+        }
+
+        .letter-gap-btn.correct {
+            background: var(--success);
+            color: white;
+            animation: correctAnswer 0.5s ease;
+        }
+
+        .letter-gap-btn.wrong {
+            animation: wrongAnswer 0.5s ease;
+        }
+
+        /* FEEDBACK */
+        .skip-btn {
+            background: var(--secondary);
+            color: white;
+            padding: 12px 25px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: var(--shadow);
+            transition: transform 0.1s;
+        }
+
+        .skip-btn:active {
+            transform: scale(0.98);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            #app {
+                padding: 10px;
+                gap: 10px;
+            }
+
+            .menu-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .exercise-header {
+                padding: 12px 15px;
+            }
+
+            .btn, .menu-card {
+                min-height: 60px;
+                font-size: 1em;
+            }
+
+            .word-display {
+                font-size: 2em;
+                min-width: 200px;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .scroll-hint {
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9em;
+            text-align: center;
+            padding: 10px 0;
+        }
+    </style>
 </head>
 <body>
+    <div id="app">
+        <!-- HOME SCREEN -->
+        <div class="screen active" id="homeScreen">
+            <div class="home-header">
+                <div class="dino-mascot">🦕</div>
+                <div class="child-name">Ahoj Oliver!</div>
+                <div class="egg-counter">Vejce sbírané: <span id="eggCount">0</span>/5</div>
+                <div class="eggs" id="eggDisplay"></div>
+                <div class="dino-collection" id="dinoCollection"></div>
+            </div>
+            <div class="menu-grid" id="menuGrid"></div>
+            <div class="scroll-hint">👆 Klikni na cvičení</div>
+        </div>
 
-<!-- ===== HLAVNÍ MENU ===== -->
-<div id="menu" class="screen active">
-  <div class="hero">
-    <div class="mascot">🦕</div>
-    <h1>Oliverova Dino Logopedie</h1>
-    <p class="subtitle">Procvičuj jazýček s dinosaury! 🦖</p>
-  </div>
-  <div class="menu-grid">
-    <div class="menu-card" onclick="startExercise('mouth')">
-      <span class="dino-badge">🦕</span>
-      <div class="icon">👅</div>
-      <div class="label">Dino<br>rozcvička</div>
+        <!-- EXERCISE SCREEN -->
+        <div class="screen" id="exerciseScreen">
+            <div class="exercise-header">
+                <button class="home-btn" onclick="goHome()">🏠</button>
+                <span class="score-display"><span id="currentScore">0</span>/<span id="totalScore">10</span></span>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+            </div>
+            <div class="exercise-content" id="exerciseContent"></div>
+        </div>
+
+        <!-- CELEBRATION SCREEN -->
+        <div class="screen" id="celebrationScreen">
+            <div class="celebration-screen">
+                <div class="celebration-icon">🎉</div>
+                <div class="celebration-text" id="celebrationText">Výborně!</div>
+                <div class="final-score" id="finalScore">8/10 správně!</div>
+                <button class="next-exercise-btn" onclick="nextExercise()">Další cvičení →</button>
+                <button class="next-exercise-btn" style="background: var(--secondary);" onclick="goHome()">Zpět na menu 🏠</button>
+            </div>
+        </div>
     </div>
-    <div class="menu-card" onclick="startExercise('sounds')">
-      <span class="dino-badge">🦖</span>
-      <div class="icon">🔤</div>
-      <div class="label">Poznáváme<br>hlásky</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('pictures')">
-      <span class="dino-badge">🦕</span>
-      <div class="icon">🖼️</div>
-      <div class="label">Obrázky<br>a slova</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('builder')">
-      <span class="dino-badge">🦖</span>
-      <div class="icon">🧩</div>
-      <div class="label">Skládáme<br>slova</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('twister')">
-      <span class="dino-badge">🦕</span>
-      <div class="icon">🗣️</div>
-      <div class="label">Říkanky a<br>jazykolamy</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('differences')">
-      <span class="dino-badge">🦖</span>
-      <div class="icon">🔍</div>
-      <div class="label">Najdi<br>rozdíl</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('syllables')">
-      <span class="dino-badge">🦕</span>
-      <div class="icon">👏</div>
-      <div class="label">Tleskáme<br>slabiky</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('rhymes')">
-      <span class="dino-badge">🦖</span>
-      <div class="icon">🎵</div>
-      <div class="label">Co se<br>rýmuje?</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('shadows')">
-      <span class="dino-badge">🦕</span>
-      <div class="icon">👤</div>
-      <div class="label">Dino<br>stíny</div>
-    </div>
-    <div class="menu-card" onclick="startExercise('categories')">
-      <span class="dino-badge">🦖</span>
-      <div class="icon">📦</div>
-      <div class="label">Kam to<br>patří?</div>
-    </div>
-  </div>
-  <div class="dino-footer">🐾 🐾 🐾 🐾 🐾</div>
-</div>
 
-<!-- ===== SCREENS (generated dynamically) ===== -->
-<div id="mouth" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦕 Dino rozcvička</h2>
-    <div class="score-display" id="mouth-step">1/10</div>
-  </div>
-  <div class="exercise-area">
-    <div class="mouth-exercise" id="mouth-content"></div>
-    <button class="btn-next" onclick="nextMouth()">Další cvik →</button>
-  </div>
-</div>
+    <script>
+        // ==================== STATE ====================
+        let state = {
+            currentExercise: null,
+            exerciseProgress: 0,
+            totalExerciseItems: 10,
+            correctAnswers: 0,
+            eggs: 0,
+            dinosaurs: [],
+            childName: 'Oliver'
+        };
 
-<div id="sounds" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦖 Hlásky</h2>
-    <div class="score-display" id="sounds-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="sounds-content"></div>
-</div>
+        // ==================== CONSTANTS ====================
+        const DINO_TYPES = ['🦕', '🦖', '🐉', '🦎', '🐊'];
+        const SOUNDS = {
+            R: { emoji: '🦖', color: '#FF6B6B' },
+            Ř: { emoji: '🦕', color: '#4ECDC4' },
+            S: { emoji: '🐊', color: '#95E1D3' },
+            Š: { emoji: '🦎', color: '#FFA07A' },
+            C: { emoji: '🐉', color: '#F38181' },
+            Č: { emoji: '🦗', color: '#AA96DA' },
+            Z: { emoji: '⚡', color: '#FCBAD3' },
+            Ž: { emoji: '🌟', color: '#FFFFD2' },
+            L: { emoji: '🦁', color: '#A8E6CF' },
+            Ď: { emoji: '🎯', color: '#FFD3B6' },
+            Ť: { emoji: '🎪', color: '#FFAAA5' },
+            Ň: { emoji: '🎨', color: '#FF8B94' }
+        };
 
-<div id="pictures" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦕 Obrázky</h2>
-    <div class="score-display" id="pictures-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="pictures-content"></div>
-</div>
+        const IMG = {
+            'RYBA': 'https://images.unsplash.com/photo-1524704654690-b56c05c78a00?w=280&h=280&fit=crop',
+            'RUKA': '🖐️',
+            'RAKETA': 'https://images.unsplash.com/photo-1457364887197-9150188c107b?w=280&h=280&fit=crop',
+            'ROBOT': 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=280&h=280&fit=crop',
+            'RAK': '🦞',
+            'ŘEKA': 'https://images.unsplash.com/photo-1504714146340-959ca07e1f38?w=280&h=280&fit=crop',
+            'REPA': '🥔',
+            'SLON': 'https://images.unsplash.com/photo-1557050543-4d5f4e07ef46?w=280&h=280&fit=crop',
+            'SYR': 'https://images.unsplash.com/photo-1552767059-ce182ead6c1b?w=280&h=280&fit=crop',
+            'SOPKA': 'https://images.unsplash.com/photo-1554232456-8727aae0cfa4?w=280&h=280&fit=crop',
+            'LEV': 'https://images.unsplash.com/photo-1546182990-dffeafbe841d?w=280&h=280&fit=crop',
+            'SOVA': 'https://images.unsplash.com/photo-1543549790-8b5f4a028cfb?w=280&h=280&fit=crop',
+            'ZABA': 'https://images.unsplash.com/photo-1474314243412-cd4a79f02c6a?w=280&h=280&fit=crop',
+            'ZIRAFA': 'https://images.unsplash.com/photo-1547721064-da6cfb341d50?w=280&h=280&fit=crop',
+            'ZEBRA': 'https://images.unsplash.com/photo-1526095179574-86e545346ae6?w=280&h=280&fit=crop',
+            'SNEK': 'https://images.unsplash.com/photo-1626607663192-d5e35e20f35e?w=280&h=280&fit=crop',
+            'SKOLA': 'https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=280&h=280&fit=crop',
+            'STROM': 'https://images.unsplash.com/photo-1513836279014-a89f7a76ae86?w=280&h=280&fit=crop',
+            'SLUNCE': 'https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=280&h=280&fit=crop',
+            'SNIH': '❄️',
+            'MRKEV': 'https://images.unsplash.com/photo-1598170845058-32b9d6a5da37?w=280&h=280&fit=crop',
+            'ZAJIC': 'https://images.unsplash.com/photo-1585110396000-c9ffd4e4b308?w=280&h=280&fit=crop',
+            'LISKA': 'https://images.unsplash.com/photo-1516934024742-b461fba47600?w=280&h=280&fit=crop',
+            'LES': 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=280&h=280&fit=crop',
+            'LAMPA': 'https://images.unsplash.com/photo-1507473885765-e6ed057ab6fe?w=280&h=280&fit=crop',
+            'DORT': 'https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=280&h=280&fit=crop',
+            'CIBULE': '🧅',
+            'CITRON': 'https://images.unsplash.com/photo-1590502593747-42a996133562?w=280&h=280&fit=crop',
+            'COKOLADA': 'https://images.unsplash.com/photo-1511381939415-e44015466834?w=280&h=280&fit=crop',
+            'ZMRZLINA': 'https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=280&h=280&fit=crop',
+            'CEPICE': '🧢',
+            'TRENDY': '🍒',
+            'HORA': 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=280&h=280&fit=crop',
+            'MORE': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=280&h=280&fit=crop',
+            'AUTO': 'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?w=280&h=280&fit=crop',
+            'DUM': 'https://images.unsplash.com/photo-1518780664697-55e3ad937233?w=280&h=280&fit=crop',
+            'ZRALOK': 'https://images.unsplash.com/photo-1560275619-4662e36fa65c?w=280&h=280&fit=crop',
+            'ZELVA': 'https://images.unsplash.com/photo-1518467166778-b88f373ffec7?w=280&h=280&fit=crop',
+            'KVET': '🌸',
+            'CESTA': 'https://images.unsplash.com/photo-1418065460487-3e41a6c84dc5?w=280&h=280&fit=crop'
+        };
 
-<div id="builder" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦖 Skládáme</h2>
-    <div class="score-display" id="builder-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="builder-content"></div>
-</div>
+        // ==================== WORD DATABASE ====================
+        const WORDS_DB = {
+            R: [
+                { text: 'ryba', emoji: '🐟', pos: 'start', syl: 2, img: IMG['RYBA'] },
+                { text: 'ruka', emoji: '🖐️', pos: 'start', syl: 2, img: IMG['RUKA'] },
+                { text: 'raketa', emoji: '🚀', pos: 'start', syl: 3, img: IMG['RAKETA'] },
+                { text: 'robot', emoji: '🤖', pos: 'start', syl: 2, img: IMG['ROBOT'] },
+                { text: 'rak', emoji: '🦞', pos: 'start', syl: 1, img: IMG['RAK'] },
+                { text: 'rosa', emoji: '💧', pos: 'start', syl: 2 },
+                { text: 'rohlík', emoji: '🥐', pos: 'start', syl: 2 },
+                { text: 'ručník', emoji: '🛁', pos: 'start', syl: 2 },
+                { text: 'ráno', emoji: '🌅', pos: 'start', syl: 2 },
+                { text: 'hora', emoji: '⛰️', pos: 'end', syl: 2, img: IMG['HORA'] },
+                { text: 'pero', emoji: '🪶', pos: 'end', syl: 2 },
+                { text: 'tráva', emoji: '🌱', pos: 'mid', syl: 2 },
+                { text: 'krab', emoji: '🦀', pos: 'end', syl: 1 },
+                { text: 'drak', emoji: '🐉', pos: 'end', syl: 1 },
+                { text: 'brána', emoji: '🚪', pos: 'start', syl: 2 },
+                { text: 'koruna', emoji: '👑', pos: 'mid', syl: 3 },
+                { text: 'hrad', emoji: '🏰', pos: 'end', syl: 1 },
+                { text: 'král', emoji: '👑', pos: 'start', syl: 1 },
+                { text: 'park', emoji: '🌳', pos: 'end', syl: 1 },
+                { text: 'roh', emoji: '🎺', pos: 'start', syl: 1 },
+                { text: 'rum', emoji: '🍻', pos: 'start', syl: 1 },
+                { text: 'dort', emoji: '🎂', pos: 'end', syl: 1, img: IMG['DORT'] },
+                { text: 'srdce', emoji: '❤️', pos: 'mid', syl: 2 },
+                { text: 'mrkev', emoji: '🥕', pos: 'end', syl: 2, img: IMG['MRKEV'] },
+                { text: 'hrách', emoji: '🟢', pos: 'start', syl: 1 },
+                { text: 'rys', emoji: '🐱', pos: 'start', syl: 1 },
+                { text: 'kresba', emoji: '🎨', pos: 'mid', syl: 2 },
+                { text: 'práce', emoji: '💼', pos: 'start', syl: 2 },
+                { text: 'rýč', emoji: '🔨', pos: 'start', syl: 1 },
+                { text: 'kočár', emoji: '🚗', pos: 'end', syl: 2 }
+            ],
+            Ř: [
+                { text: 'řeka', emoji: '🌊', pos: 'start', syl: 2, img: IMG['ŘEKA'] },
+                { text: 'řepa', emoji: '🥬', pos: 'start', syl: 2 },
+                { text: 'řípa', emoji: '🌰', pos: 'start', syl: 2 },
+                { text: 'řetěz', emoji: '⛓️', pos: 'start', syl: 2 },
+                { text: 'řidič', emoji: '🚗', pos: 'start', syl: 2 },
+                { text: 'hřib', emoji: '🍄', pos: 'mid', syl: 1 },
+                { text: 'dřevo', emoji: '🪵', pos: 'start', syl: 2 },
+                { text: 'křída', emoji: '✏️', pos: 'mid', syl: 2 },
+                { text: 'třešně', emoji: '🍒', pos: 'start', syl: 2, img: IMG['TRENDY'] },
+                { text: 'moře', emoji: '🌊', pos: 'end', syl: 2, img: IMG['MORE'] },
+                { text: 'koření', emoji: '🧂', pos: 'mid', syl: 2 },
+                { text: 'hřebeň', emoji: '💇', pos: 'start', syl: 2 },
+                { text: 'keř', emoji: '🌿', pos: 'end', syl: 1 },
+                { text: 'nůžky', emoji: '✂️', pos: 'start', syl: 2 },
+                { text: 'bříza', emoji: '🌳', pos: 'start', syl: 2 },
+                { text: 'střecha', emoji: '🏠', pos: 'start', syl: 2 },
+                { text: 'dveře', emoji: '🚪', pos: 'start', syl: 2 },
+                { text: 'řasa', emoji: '🌿', pos: 'start', syl: 2 },
+                { text: 'pořádek', emoji: '📚', pos: 'mid', syl: 3 },
+                { text: 'hříbě', emoji: '🐴', pos: 'start', syl: 2 }
+            ],
+            S: [
+                { text: 'slon', emoji: '🐘', pos: 'start', syl: 1, img: IMG['SLON'] },
+                { text: 'srdce', emoji: '❤️', pos: 'start', syl: 2 },
+                { text: 'sýr', emoji: '🧀', pos: 'start', syl: 1, img: IMG['SYR'] },
+                { text: 'sopka', emoji: '🌋', pos: 'start', syl: 2, img: IMG['SOPKA'] },
+                { text: 'slunce', emoji: '☀️', pos: 'start', syl: 2, img: IMG['SLUNCE'] },
+                { text: 'sníh', emoji: '❄️', pos: 'start', syl: 1, img: IMG['SNIH'] },
+                { text: 'strom', emoji: '🌳', pos: 'start', syl: 1, img: IMG['STROM'] },
+                { text: 'stůl', emoji: '🪑', pos: 'start', syl: 1 },
+                { text: 'svíčka', emoji: '🕯️', pos: 'start', syl: 2 },
+                { text: 'sova', emoji: '🦉', pos: 'start', syl: 2, img: IMG['SOVA'] },
+                { text: 'sukně', emoji: '👗', pos: 'start', syl: 2 },
+                { text: 'salám', emoji: '🍖', pos: 'start', syl: 2 },
+                { text: 'sáně', emoji: '🛷', pos: 'start', syl: 2 },
+                { text: 'socha', emoji: '🗿', pos: 'start', syl: 2 },
+                { text: 'sešit', emoji: '📓', pos: 'start', syl: 2 },
+                { text: 'smetana', emoji: '🥛', pos: 'start', syl: 3 },
+                { text: 'smrk', emoji: '🌲', pos: 'start', syl: 1 },
+                { text: 'srna', emoji: '🦌', pos: 'start', syl: 2 },
+                { text: 'sušenka', emoji: '🍪', pos: 'start', syl: 3 },
+                { text: 'sůl', emoji: '🧂', pos: 'start', syl: 1 },
+                { text: 'sud', emoji: '🛢️', pos: 'start', syl: 1 },
+                { text: 'sandál', emoji: '👡', pos: 'start', syl: 2 },
+                { text: 'sedlo', emoji: '🐴', pos: 'start', syl: 2 },
+                { text: 'step', emoji: '🌾', pos: 'start', syl: 1 },
+                { text: 'sekera', emoji: '🪓', pos: 'start', syl: 3 }
+            ],
+            Š: [
+                { text: 'šnek', emoji: '🐌', pos: 'start', syl: 1, img: IMG['SNEK'] },
+                { text: 'škola', emoji: '🏫', pos: 'start', syl: 2, img: IMG['SKOLA'] },
+                { text: 'šaty', emoji: '👔', pos: 'start', syl: 2 },
+                { text: 'šátek', emoji: '🧣', pos: 'start', syl: 2 },
+                { text: 'šipka', emoji: '➡️', pos: 'start', syl: 2 },
+                { text: 'šroub', emoji: '🔩', pos: 'start', syl: 1 },
+                { text: 'švestka', emoji: '🍑', pos: 'start', syl: 2 },
+                { text: 'šunka', emoji: '🍖', pos: 'start', syl: 2 },
+                { text: 'šálek', emoji: '☕', pos: 'start', syl: 2 },
+                { text: 'štěně', emoji: '🐶', pos: 'start', syl: 2 },
+                { text: 'šiška', emoji: '🌲', pos: 'start', syl: 2 },
+                { text: 'šíp', emoji: '🎯', pos: 'start', syl: 1 },
+                { text: 'šampón', emoji: '🧴', pos: 'start', syl: 2 },
+                { text: 'šlehačka', emoji: '🥣', pos: 'start', syl: 3 },
+                { text: 'špenát', emoji: '🥬', pos: 'start', syl: 2 },
+                { text: 'šašek', emoji: '🤡', pos: 'start', syl: 2 },
+                { text: 'špaček', emoji: '🐦', pos: 'start', syl: 2 },
+                { text: 'šéf', emoji: '👨‍💼', pos: 'start', syl: 1 },
+                { text: 'špek', emoji: '🥓', pos: 'start', syl: 1 },
+                { text: 'štít', emoji: '🛡️', pos: 'start', syl: 1 }
+            ],
+            C: [
+                { text: 'cibule', emoji: '🧅', pos: 'start', syl: 3, img: IMG['CIBULE'] },
+                { text: 'citrón', emoji: '🍋', pos: 'start', syl: 2, img: IMG['CITRON'] },
+                { text: 'cukr', emoji: '🍬', pos: 'start', syl: 1 },
+                { text: 'cesta', emoji: '🛤️', pos: 'start', syl: 2, img: IMG['CESTA'] },
+                { text: 'cihla', emoji: '🧱', pos: 'start', syl: 2 },
+                { text: 'cop', emoji: '👩', pos: 'start', syl: 1 },
+                { text: 'cifra', emoji: '🔢', pos: 'start', syl: 2 },
+                { text: 'cíl', emoji: '🎯', pos: 'start', syl: 1 },
+                { text: 'cirkus', emoji: '🎪', pos: 'start', syl: 2 },
+                { text: 'celer', emoji: '🥒', pos: 'start', syl: 2 },
+                { text: 'cedule', emoji: '📋', pos: 'start', syl: 2 },
+                { text: 'cent', emoji: '💰', pos: 'start', syl: 1 },
+                { text: 'cipísek', emoji: '🌾', pos: 'start', syl: 3 },
+                { text: 'cvičení', emoji: '🤸', pos: 'start', syl: 3 },
+                { text: 'celý', emoji: '⭕', pos: 'start', syl: 2 }
+            ],
+            Č: [
+                { text: 'čepice', emoji: '🧢', pos: 'start', syl: 3, img: IMG['CEPICE'] },
+                { text: 'čokoláda', emoji: '🍫', pos: 'start', syl: 4, img: IMG['COKOLADA'] },
+                { text: 'čáp', emoji: '🦅', pos: 'start', syl: 1 },
+                { text: 'červ', emoji: '🪱', pos: 'start', syl: 1 },
+                { text: 'číslo', emoji: '🔢', pos: 'start', syl: 2 },
+                { text: 'člun', emoji: '⛵', pos: 'start', syl: 1 },
+                { text: 'čtverec', emoji: '⬜', pos: 'start', syl: 2 },
+                { text: 'čaj', emoji: '☕', pos: 'start', syl: 1 },
+                { text: 'čelo', emoji: '👤', pos: 'start', syl: 2 },
+                { text: 'čmelák', emoji: '🐝', pos: 'start', syl: 2 },
+                { text: 'částka', emoji: '💵', pos: 'start', syl: 2 },
+                { text: 'čárka', emoji: '✏️', pos: 'start', syl: 2 },
+                { text: 'čtení', emoji: '📖', pos: 'start', syl: 2 },
+                { text: 'čelenka', emoji: '👑', pos: 'start', syl: 3 },
+                { text: 'černý', emoji: '⚫', pos: 'start', syl: 2 }
+            ],
+            Z: [
+                { text: 'zajíc', emoji: '🐰', pos: 'start', syl: 2, img: IMG['ZAJIC'] },
+                { text: 'zámek', emoji: '🏰', pos: 'start', syl: 2 },
+                { text: 'zrcadlo', emoji: '🪞', pos: 'start', syl: 2 },
+                { text: 'zvon', emoji: '🔔', pos: 'start', syl: 1 },
+                { text: 'zebra', emoji: '🦓', pos: 'start', syl: 2, img: IMG['ZEBRA'] },
+                { text: 'zmrzlina', emoji: '🍦', pos: 'start', syl: 3, img: IMG['ZMRZLINA'] },
+                { text: 'zub', emoji: '🦷', pos: 'start', syl: 1 },
+                { text: 'zima', emoji: '❄️', pos: 'start', syl: 2 },
+                { text: 'zlatý', emoji: '💛', pos: 'start', syl: 2 },
+                { text: 'zvíře', emoji: '🦁', pos: 'start', syl: 2 },
+                { text: 'záda', emoji: '👤', pos: 'start', syl: 2 },
+                { text: 'záhon', emoji: '🌱', pos: 'start', syl: 2 },
+                { text: 'závod', emoji: '🏁', pos: 'start', syl: 2 },
+                { text: 'země', emoji: '🌍', pos: 'start', syl: 2 },
+                { text: 'zem', emoji: '🌾', pos: 'start', syl: 1 }
+            ],
+            Ž: [
+                { text: 'žába', emoji: '🐸', pos: 'start', syl: 2, img: IMG['ZABA'] },
+                { text: 'želva', emoji: '🐢', pos: 'start', syl: 2, img: IMG['ZELVA'] },
+                { text: 'žirafa', emoji: '🦒', pos: 'start', syl: 3, img: IMG['ZIRAFA'] },
+                { text: 'žebřík', emoji: '🪜', pos: 'start', syl: 2 },
+                { text: 'žlutý', emoji: '💛', pos: 'start', syl: 2 },
+                { text: 'žárovka', emoji: '💡', pos: 'start', syl: 3 },
+                { text: 'žena', emoji: '👩', pos: 'start', syl: 2 },
+                { text: 'žralok', emoji: '🦈', pos: 'start', syl: 2, img: IMG['ZRALOK'] },
+                { text: 'žebro', emoji: '🍖', pos: 'start', syl: 2 },
+                { text: 'žemle', emoji: '🥐', pos: 'start', syl: 2 },
+                { text: 'žízeň', emoji: '💧', pos: 'start', syl: 2 },
+                { text: 'železo', emoji: '⛓️', pos: 'start', syl: 3 },
+                { text: 'žáček', emoji: '🎒', pos: 'start', syl: 2 },
+                { text: 'živočich', emoji: '🦁', pos: 'start', syl: 3 },
+                { text: 'žíla', emoji: '💉', pos: 'start', syl: 2 }
+            ],
+            L: [
+                { text: 'les', emoji: '🌲', pos: 'start', syl: 1, img: IMG['LES'] },
+                { text: 'lev', emoji: '🦁', pos: 'start', syl: 1, img: IMG['LEV'] },
+                { text: 'lampa', emoji: '💡', pos: 'start', syl: 2, img: IMG['LAMPA'] },
+                { text: 'loď', emoji: '⛵', pos: 'start', syl: 1 },
+                { text: 'lípa', emoji: '🌳', pos: 'start', syl: 2 },
+                { text: 'lístek', emoji: '🍃', pos: 'start', syl: 2 },
+                { text: 'lopata', emoji: '🔨', pos: 'start', syl: 2 },
+                { text: 'lano', emoji: '🪢', pos: 'start', syl: 2 },
+                { text: 'lavice', emoji: '🪑', pos: 'start', syl: 2 },
+                { text: 'liška', emoji: '🦊', pos: 'start', syl: 2, img: IMG['LISKA'] },
+                { text: 'lžíce', emoji: '🥄', pos: 'start', syl: 2 },
+                { text: 'lyže', emoji: '⛷️', pos: 'start', syl: 2 },
+                { text: 'lak', emoji: '💅', pos: 'start', syl: 1 },
+                { text: 'losos', emoji: '🐟', pos: 'start', syl: 2 },
+                { text: 'list', emoji: '📜', pos: 'start', syl: 1 },
+                { text: 'lupa', emoji: '🔍', pos: 'start', syl: 2 },
+                { text: 'lízátko', emoji: '🍭', pos: 'start', syl: 3 },
+                { text: 'lehátko', emoji: '🏖️', pos: 'start', syl: 3 },
+                { text: 'lednička', emoji: '🧊', pos: 'start', syl: 3 },
+                { text: 'lupen', emoji: '🍂', pos: 'start', syl: 2 }
+            ],
+            Ď: [
+                { text: 'ďábel', emoji: '😈', pos: 'start', syl: 2 },
+                { text: 'loď', emoji: '⛵', pos: 'end', syl: 1 },
+                { text: 'zeď', emoji: '🧱', pos: 'end', syl: 1 },
+                { text: 'dítě', emoji: '👧', pos: 'start', syl: 2 },
+                { text: 'dělo', emoji: '💣', pos: 'start', syl: 2 },
+                { text: 'dělník', emoji: '👨‍🔧', pos: 'start', syl: 2 },
+                { text: 'dědeček', emoji: '👴', pos: 'start', syl: 3 },
+                { text: 'jedle', emoji: '🌲', pos: 'mid', syl: 2 },
+                { text: 'dýně', emoji: '🎃', pos: 'start', syl: 2 },
+                { text: 'díra', emoji: '🕳️', pos: 'start', syl: 2 }
+            ],
+            Ť: [
+                { text: 'ťukat', emoji: '🔨', pos: 'start', syl: 2 },
+                { text: 'koště', emoji: '🧹', pos: 'end', syl: 2 },
+                { text: 'ťapka', emoji: '👣', pos: 'start', syl: 2 },
+                { text: 'děťátko', emoji: '👶', pos: 'start', syl: 3 },
+                { text: 'chuť', emoji: '👅', pos: 'end', syl: 1 },
+                { text: 'pouť', emoji: '🎪', pos: 'end', syl: 1 },
+                { text: 'oběť', emoji: '💝', pos: 'end', syl: 2 },
+                { text: 'kotě', emoji: '🐱', pos: 'start', syl: 2 },
+                { text: 'jehňátko', emoji: '🐑', pos: 'start', syl: 3 },
+                { text: 'ťuhýk', emoji: '🥾', pos: 'start', syl: 2 }
+            ],
+            Ň: [
+                { text: 'koně', emoji: '🐴', pos: 'mid', syl: 2 },
+                { text: 'skříň', emoji: '🚪', pos: 'end', syl: 1 },
+                { text: 'laň', emoji: '🦌', pos: 'end', syl: 1 },
+                { text: 'píseň', emoji: '🎵', pos: 'end', syl: 2 },
+                { text: 'stupeň', emoji: '📶', pos: 'end', syl: 2 },
+                { text: 'daň', emoji: '💰', pos: 'end', syl: 1 },
+                { text: 'báseň', emoji: '📖', pos: 'end', syl: 2 },
+                { text: 'dlaň', emoji: '✋', pos: 'end', syl: 1 },
+                { text: 'hřebeň', emoji: '💇', pos: 'end', syl: 2 },
+                { text: 'plzeň', emoji: '🏰', pos: 'end', syl: 2 }
+            ]
+        };
 
-<div id="twister" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦕 Říkanky</h2>
-    <div class="score-display" id="twister-step">1/8</div>
-  </div>
-  <div class="exercise-area" id="twister-content"></div>
-</div>
+        // ==================== TEXT-TO-SPEECH ====================
+        function speak(text, rate = 0.85) {
+            if (!('speechSynthesis' in window)) return;
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(text);
+            u.lang = 'cs-CZ';
+            u.rate = rate;
+            u.pitch = 1.1;
+            speechSynthesis.speak(u);
+        }
 
-<div id="differences" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦖 Najdi rozdíl</h2>
-    <div class="score-display" id="diff-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="diff-content"></div>
-</div>
+        // ==================== UTILITIES ====================
+        function wordImg(word, emoji, size = 200) {
+            const url = IMG[word];
+            if (url && url.includes('unsplash')) {
+                return `<img src="${url}" alt="${word}" loading="lazy" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" style="width:${size}px; height:${size}px; object-fit:cover; border-radius:22px; box-shadow:0 8px 32px rgba(0,0,0,0.15);">
+                        <div style="display:none; font-size:${size/2}px;">${emoji}</div>`;
+            }
+            return `<div style="font-size:${size/2}px;">${emoji}</div>`;
+        }
 
-<div id="syllables" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦕 Slabiky</h2>
-    <div class="score-display" id="syll-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="syll-content"></div>
-</div>
+        function getRandomItems(arr, count) {
+            const shuffled = [...arr].sort(() => Math.random() - 0.5);
+            return shuffled.slice(0, count);
+        }
 
-<div id="rhymes" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦖 Rýmy</h2>
-    <div class="score-display" id="rhyme-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="rhyme-content"></div>
-</div>
+        function updateProgress() {
+            const pct = (state.exerciseProgress / state.totalExerciseItems) * 100;
+            document.getElementById('progressFill').style.width = pct + '%';
+            document.getElementById('currentScore').textContent = state.correctAnswers;
+            document.getElementById('totalScore').textContent = state.totalExerciseItems;
+        }
 
-<div id="shadows" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦕 Dino stíny</h2>
-    <div class="score-display" id="shadow-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="shadow-content"></div>
-</div>
+        function addEgg() {
+            state.eggs++;
+            renderEggs();
+            if (state.eggs % 5 === 0) {
+                addDinosaur();
+            }
+        }
 
-<div id="categories" class="screen">
-  <div class="topbar">
-    <button class="btn-back" onclick="goHome()">← Zpět</button>
-    <h2>🦖 Kam to patří?</h2>
-    <div class="score-display" id="cat-score">⭐ 0</div>
-  </div>
-  <div class="exercise-area" id="cat-content"></div>
-</div>
+        function renderEggs() {
+            const display = document.getElementById('eggDisplay');
+            display.innerHTML = '';
+            for (let i = 0; i < 5; i++) {
+                const egg = document.createElement('div');
+                egg.className = 'egg' + (i < state.eggs % 5 ? ' active' : '');
+                egg.textContent = '🥚';
+                display.appendChild(egg);
+            }
+            document.getElementById('eggCount').textContent = state.eggs % 5;
+        }
 
-<div class="confetti-container" id="confetti"></div>
+        function addDinosaur() {
+            const newDino = DINO_TYPES[state.dinosaurs.length % DINO_TYPES.length];
+            state.dinosaurs.push(newDino);
+            renderDinos();
+            triggerConfetti();
+            speak('Výborně! Nový dinosaurus!');
+        }
 
-<script>
-// ===== NAVIGATION =====
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-  window.scrollTo(0, 0);
-}
-function goHome() { showScreen('menu'); }
-function startExercise(type) {
-  showScreen(type);
-  const inits = { mouth:initMouth, sounds:initSounds, pictures:initPictures, builder:initBuilder,
-    twister:initTwister, differences:initDiff, syllables:initSyll, rhymes:initRhyme,
-    shadows:initShadow, categories:initCat };
-  if (inits[type]) inits[type]();
-}
+        function renderDinos() {
+            const col = document.getElementById('dinoCollection');
+            col.innerHTML = state.dinosaurs.map(d => `<div class="dino-item">${d}</div>`).join('');
+        }
 
-// ===== CONFETTI =====
-function showConfetti() {
-  const c = document.getElementById('confetti'); c.innerHTML = '';
-  const cols = ['#FF6B6B','#4ECDC4','#FFE66D','#A8E6CF','#DDA0DD','#667eea','#2d8a4e'];
-  for (let i = 0; i < 50; i++) {
-    const p = document.createElement('div'); p.className = 'confetti-piece';
-    p.style.left = Math.random()*100+'%';
-    p.style.background = cols[Math.floor(Math.random()*cols.length)];
-    p.style.animationDelay = Math.random()*1.5+'s';
-    p.style.width = (8+Math.random()*10)+'px';
-    p.style.height = (8+Math.random()*10)+'px';
-    c.appendChild(p);
-  }
-  setTimeout(() => c.innerHTML = '', 3500);
-}
+        function triggerConfetti() {
+            for (let i = 0; i < 30; i++) {
+                const conf = document.createElement('div');
+                conf.className = 'confetti';
+                conf.style.left = Math.random() * 100 + '%';
+                conf.style.top = '0';
+                conf.style.background = ['#FFB74D', '#4CAF50', '#81C784'][Math.floor(Math.random() * 3)];
+                document.body.appendChild(conf);
+                setTimeout(() => conf.remove(), 2000);
+            }
+        }
 
-function shuffleArray(a) { for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];} }
-function showResult(containerId, emoji, text, score, restartFn) {
-  showConfetti();
-  document.getElementById(containerId).innerHTML = `
-    <div class="result-area">
-      <div class="big-emoji">${emoji}</div>
-      <div class="result-text">${text}</div>
-      <div class="result-score">${score}</div>
-      <button class="btn-next" onclick="${restartFn}">Zkusit znovu →</button>
-    </div>`;
-}
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+            document.getElementById(screenId).classList.add('active');
+        }
 
-// ==========================================================================
-// 1. DINO ROZCVIČKA (mouth exercises with dino theme)
-// ==========================================================================
-const mouthExercises = [
-  { emoji:'🦖', title:'Dinosauří řev!', desc:'Otevři pusu co nejšířeji jako T-Rex a řvi: RRRÁÁÁ! Drž 3 vteřiny.' },
-  { emoji:'😛', title:'Vyplázni jazyk!', desc:'Vyplázni jazyk co nejdál — jako když dinosaurus chytá mouchy! Drž 5 vteřin.' },
-  { emoji:'🦕', title:'Dlouhý krk!', desc:'Vyplázni jazyk nahoru ke špičce nosu — jako Brontosaurus natahuje krk za listím!' },
-  { emoji:'😋', title:'Dinosauří mlsání!', desc:'Olízni si pomalu rty dokola — jako dinosaurus po dobrém jídle!' },
-  { emoji:'🐴', title:'Dino dupání!', desc:'Mlaskej jazykem jako dupot dinosauřích noh. Dup-dup-dup-dup!' },
-  { emoji:'💨', title:'Dino fouká!', desc:'Nafoukni tváře jako velký dinosauří balón. Pak pomalu vypusť: Ffffffff...' },
-  { emoji:'🐍', title:'Hadí jazýček!', desc:'Rychle vyplazuj a schovávej jazyk jako malý Raptor. Ssss-ssss-ssss!' },
-  { emoji:'🥁', title:'Dino bubínek!', desc:'Ťukej špičkou jazyka za horní zuby rychle: Ta-da-da-da-da!' },
-  { emoji:'🌋', title:'Sopka!', desc:'Pomalu řekni BRBRBRBR — jako když sopka bublá! Rty se třesou.' },
-  { emoji:'🦴', title:'Kousání kostí!', desc:'Otevírej a zavírej pusu jako dinosaurus, co kouše kost. Klap-klap-klap!' },
-];
+        function goHome() {
+            showScreen('homeScreen');
+            renderEggs();
+            renderDinos();
+        }
 
-let mouthStep = 0;
-function initMouth() { mouthStep = 0; renderMouth(); }
-function renderMouth() {
-  const ex = mouthExercises[mouthStep];
-  document.getElementById('mouth-step').textContent = `${mouthStep+1}/${mouthExercises.length}`;
-  document.getElementById('mouth-content').innerHTML = `
-    <div class="step-counter">Cvik ${mouthStep+1} z ${mouthExercises.length}</div>
-    <div class="mouth-img">${ex.emoji}</div>
-    <div class="mouth-title">${ex.title}</div>
-    <div class="mouth-desc">${ex.desc}</div>`;
-}
-function nextMouth() {
-  mouthStep++;
-  if (mouthStep >= mouthExercises.length) {
-    mouthStep = 0;
-    showConfetti();
-    document.getElementById('mouth-content').innerHTML = `
-      <div class="result-area"><div class="big-emoji">🦖</div>
-      <div class="result-text">Výborně, Olivere!</div>
-      <div class="result-score">Zvládl jsi všechny dino cviky! 🦕</div></div>`;
-    document.querySelector('#mouth .btn-next').textContent = 'Znovu →';
-    return;
-  }
-  document.querySelector('#mouth .btn-next').textContent = 'Další cvik →';
-  renderMouth();
-}
+        function nextExercise() {
+            goHome();
+        }
 
-// ==========================================================================
-// 2. POZNÁVÁME HLÁSKY (sound recognition - expanded with dinos)
-// ==========================================================================
-const soundItems = [
-  { word:'STEGOSAURUS', emoji:'🦕', options:['Š','S','Z','C'], target:'S' },
-  { word:'TRICERATOPS', emoji:'🦖', options:['D','T','K','P'], target:'T' },
-  { word:'RAPTOR', emoji:'🦖', options:['L','R','Ř','N'], target:'R' },
-  { word:'ŘEKA', emoji:'🏞️', options:['R','Ž','Ř','L'], target:'Ř' },
-  { word:'LÁVKA', emoji:'🌉', options:['R','N','L','Ř'], target:'L' },
-  { word:'ČEPICE', emoji:'🧢', options:['C','Č','Š','S'], target:'Č' },
-  { word:'ŠNEK', emoji:'🐌', options:['S','Š','Ž','Č'], target:'Š' },
-  { word:'ZAJÍC', emoji:'🐰', options:['S','Ž','C','Z'], target:'Z' },
-  { word:'KOST', emoji:'🦴', options:['G','T','K','D'], target:'K' },
-  { word:'MRAK', emoji:'☁️', options:['N','M','B','P'], target:'M' },
-  { word:'SOPKA', emoji:'🌋', options:['Š','Z','C','S'], target:'S' },
-  { word:'DINOSAURUS', emoji:'🦕', options:['T','B','D','N'], target:'D' },
-  { word:'ŽELVIČKA', emoji:'🐢', options:['Š','Z','Ž','Č'], target:'Ž' },
-  { word:'NORA', emoji:'🕳️', options:['M','N','Ň','L'], target:'N' },
-];
+        // ==================== EXERCISE RUNNER ====================
+        function startExercise(exName) {
+            state.currentExercise = exName;
+            state.exerciseProgress = 0;
+            state.correctAnswers = 0;
+            state.totalExerciseItems = 10;
+            showScreen('exerciseScreen');
+            updateProgress();
+            speak(exName);
 
-let soundIdx=0, soundScore=0, soundAnswered=false;
-function initSounds() { soundIdx=0; soundScore=0; soundAnswered=false; shuffleArray(soundItems); renderSound(); }
-function renderSound() {
-  soundAnswered = false;
-  const item = soundItems[soundIdx];
-  document.getElementById('sounds-score').textContent = `⭐ ${soundScore}`;
-  const opts = [...item.options].sort(()=>Math.random()-0.5);
-  document.getElementById('sounds-content').innerHTML = `
-    <div class="big-emoji">${item.emoji}</div>
-    <div class="instruction">Jakou hláskou začíná slovo</div>
-    <div class="word-display">${item.word}?</div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${(soundIdx/soundItems.length)*100}%"></div></div>
-    <div class="options-grid">
-      ${opts.map(o=>`<button class="option-btn" onclick="checkSound(this,'${o}','${item.target}')">
-        <span style="font-size:2em;font-weight:900">${o}</span></button>`).join('')}
-    </div>`;
-}
-function checkSound(btn,chosen,target) {
-  if(soundAnswered) return; soundAnswered=true;
-  if(chosen===target) {
-    btn.classList.add('correct'); soundScore++;
-    document.getElementById('sounds-score').textContent=`⭐ ${soundScore}`;
-    setTimeout(()=>{
-      soundIdx++;
-      if(soundIdx>=soundItems.length) showResult('sounds-content','🌟','Super, Olivere!',`Máš ${soundScore} z ${soundItems.length} správně! 🦖`,'initSounds()');
-      else renderSound();
-    },700);
-  } else { btn.classList.add('wrong'); setTimeout(()=>{soundAnswered=false;btn.classList.remove('wrong');},500); }
-}
+            const exercises = {
+                'rozcvicka': initWarmUp,
+                'jazyk': initTongueEx,
+                'foukani': initBlowing,
+                'zvuky': initAnimalSounds,
+                'hlaska_start': initStartSound,
+                'obrazky_slova': initPictureWord,
+                'poslouchej': initListenChoose,
+                'doplneni': initFillLetter,
+                'pozice': initSoundPosition,
+                'slova': initWordBuilder,
+                'ricanky': initTwisters,
+                'slabiky': initSyllables,
+                'rymuje': initRhyming,
+                'rozdil': initOddOne,
+                'kategorie': initCategories
+            };
 
-// ==========================================================================
-// 3. OBRÁZKY A SLOVA (picture matching - expanded)
-// ==========================================================================
-const pictureItems = [
-  { word:'DINOSAURUS', options:[{emoji:'🦕',label:'Dinosaurus'},{emoji:'🐊',label:'Krokodýl'},{emoji:'🦎',label:'Ještěrka'},{emoji:'🐉',label:'Drak'}], correct:0 },
-  { word:'VEJCE', options:[{emoji:'🥚',label:'Vejce'},{emoji:'🧅',label:'Cibule'},{emoji:'⚽',label:'Míč'},{emoji:'🥔',label:'Brambora'}], correct:0 },
-  { word:'KOST', options:[{emoji:'🪨',label:'Kámen'},{emoji:'🦴',label:'Kost'},{emoji:'🪵',label:'Dřevo'},{emoji:'🧱',label:'Cihla'}], correct:1 },
-  { word:'SOPKA', options:[{emoji:'⛰️',label:'Hora'},{emoji:'🏔️',label:'Ledovec'},{emoji:'🌋',label:'Sopka'},{emoji:'🗻',label:'Kopec'}], correct:2 },
-  { word:'ŽÁBA', options:[{emoji:'🐍',label:'Had'},{emoji:'🐢',label:'Želva'},{emoji:'🐸',label:'Žába'},{emoji:'🦎',label:'Ještěrka'}], correct:2 },
-  { word:'MOTÝL', options:[{emoji:'🐝',label:'Včela'},{emoji:'🦋',label:'Motýl'},{emoji:'🐛',label:'Housenka'},{emoji:'🐞',label:'Beruška'}], correct:1 },
-  { word:'JABLKO', options:[{emoji:'🍎',label:'Jablko'},{emoji:'🍐',label:'Hruška'},{emoji:'🍊',label:'Pomeranč'},{emoji:'🍋',label:'Citron'}], correct:0 },
-  { word:'AUTO', options:[{emoji:'🚌',label:'Autobus'},{emoji:'🚲',label:'Kolo'},{emoji:'🚗',label:'Auto'},{emoji:'✈️',label:'Letadlo'}], correct:2 },
-  { word:'DORT', options:[{emoji:'🍪',label:'Sušenka'},{emoji:'🍩',label:'Donut'},{emoji:'🍫',label:'Čokoláda'},{emoji:'🍰',label:'Dort'}], correct:3 },
-  { word:'STROM', options:[{emoji:'🌲',label:'Strom'},{emoji:'🌻',label:'Květina'},{emoji:'🍄',label:'Houba'},{emoji:'🌵',label:'Kaktus'}], correct:0 },
-  { word:'RYBA', options:[{emoji:'🐟',label:'Ryba'},{emoji:'🐙',label:'Chobotnice'},{emoji:'🦀',label:'Krab'},{emoji:'🐬',label:'Delfín'}], correct:0 },
-  { word:'MĚSÍC', options:[{emoji:'🌞',label:'Sluníčko'},{emoji:'⭐',label:'Hvězda'},{emoji:'🌙',label:'Měsíc'},{emoji:'☁️',label:'Mrak'}], correct:2 },
-];
+            if (exercises[exName]) {
+                exercises[exName]();
+            }
+        }
 
-let picIdx=0, picScore=0, picAnswered=false;
-function initPictures() { picIdx=0; picScore=0; picAnswered=false; shuffleArray(pictureItems); renderPicture(); }
-function renderPicture() {
-  picAnswered = false;
-  const item = pictureItems[picIdx];
-  document.getElementById('pictures-score').textContent = `⭐ ${picScore}`;
-  document.getElementById('pictures-content').innerHTML = `
-    <div class="instruction">Najdi správný obrázek pro slovo:</div>
-    <div class="word-display">${item.word}</div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${(picIdx/pictureItems.length)*100}%"></div></div>
-    <div class="options-grid">
-      ${item.options.map((o,i)=>`<button class="option-btn" onclick="checkPic(this,${i},${item.correct})">
-        <span class="opt-emoji">${o.emoji}</span>${o.label}</button>`).join('')}
-    </div>`;
-}
-function checkPic(btn,chosen,correct) {
-  if(picAnswered) return; picAnswered=true;
-  if(chosen===correct) {
-    btn.classList.add('correct'); picScore++;
-    document.getElementById('pictures-score').textContent=`⭐ ${picScore}`;
-    setTimeout(()=>{
-      picIdx++;
-      if(picIdx>=pictureItems.length) showResult('pictures-content','🏆','Skvělé, Olivere!',`Máš ${picScore} z ${pictureItems.length} správně! 🦕`,'initPictures()');
-      else renderPicture();
-    },700);
-  } else { btn.classList.add('wrong'); setTimeout(()=>{picAnswered=false;btn.classList.remove('wrong');},500); }
-}
+        function completeExercise() {
+            addEgg();
+            showScreen('celebrationScreen');
+            const score = state.correctAnswers + '/' + state.totalExerciseItems;
+            document.getElementById('celebrationText').textContent = 'Výborně!';
+            document.getElementById('finalScore').textContent = score + ' správně!';
+            speak('Výborně! ' + state.correctAnswers + ' správně!');
+        }
 
-// ==========================================================================
-// 4. SKLÁDÁME SLOVA (word builder - dino words added)
-// ==========================================================================
-const builderWords = [
-  { word:'REX', emoji:'🦖', hint:'Král dinosaurů — T-???' },
-  { word:'DINO', emoji:'🦕', hint:'Zkratka pro dinosaura' },
-  { word:'KOST', emoji:'🦴', hint:'Paleontologové je hledají v zemi' },
-  { word:'PES', emoji:'🐶', hint:'Štěká a vrtí ocáskem' },
-  { word:'LES', emoji:'🌲', hint:'Rostou tam stromy, žili tam i dinos' },
-  { word:'DŮM', emoji:'🏠', hint:'Bydlíme v něm' },
-  { word:'MÍČ', emoji:'⚽', hint:'Kopeme do něj' },
-  { word:'SÝR', emoji:'🧀', hint:'Jíme ho na chlebu' },
-  { word:'LED', emoji:'🧊', hint:'Zmrzlá voda — doba ledová!' },
-  { word:'RÁK', emoji:'🦞', hint:'Žije ve vodě a má klepeta' },
-  { word:'NOS', emoji:'👃', hint:'Čicháme jím' },
-  { word:'OKO', emoji:'👁️', hint:'Díváme se jím' },
-];
+        // ==================== WARM-UP EXERCISES ====================
+        function initWarmUp() {
+            state.totalExerciseItems = 8;
+            let current = 0;
+            const exercises = [
+                { text: 'Otevři pusu VELKOU!', emoji: '😮' },
+                { text: 'Usmívej se!', emoji: '😊' },
+                { text: 'Tvoje pusy jako ryba!', emoji: '🐟' },
+                { text: 'Jazýk nahoru!', emoji: '👅' },
+                { text: 'Jazýk dolů!', emoji: '👅' },
+                { text: 'Jazýk vlevo!', emoji: '👅' },
+                { text: 'Jazýk vpravo!', emoji: '👅' },
+                { text: 'Klikej jazykem!', emoji: '👅' }
+            ];
 
-let buildIdx=0, buildScore=0, buildPos=0, currentBuildWord='';
-function initBuilder() { buildIdx=0; buildScore=0; shuffleArray(builderWords); renderBuilder(); }
-function renderBuilder() {
-  buildPos = 0;
-  const item = builderWords[buildIdx];
-  currentBuildWord = item.word;
-  document.getElementById('builder-score').textContent = `⭐ ${buildScore}`;
-  const letters = item.word.split('');
-  const dist = 'ABCDEFGHIJKLMNOPRSTUVZŘŠČ'.split('').filter(l=>!letters.includes(l));
-  shuffleArray(dist);
-  const choices = [...letters, ...dist.slice(0,3)]; shuffleArray(choices);
-  document.getElementById('builder-content').innerHTML = `
-    <div class="big-emoji">${item.emoji}</div>
-    <div class="instruction">${item.hint}</div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${(buildIdx/builderWords.length)*100}%"></div></div>
-    <div class="letter-slots" id="build-slots">
-      ${letters.map((l,i)=>`<div class="letter-slot ${i===0?'current':''}" data-idx="${i}"></div>`).join('')}
-    </div>
-    <div class="letter-choices" id="build-choices">
-      ${choices.map(l=>`<button class="letter-choice" onclick="pickLetter(this,'${l}')">${l}</button>`).join('')}
-    </div>`;
-}
-function pickLetter(btn, letter) {
-  const expected = currentBuildWord[buildPos];
-  if(letter === expected) {
-    const slots = document.querySelectorAll('.letter-slot');
-    slots[buildPos].textContent = letter;
-    slots[buildPos].classList.remove('current');
-    slots[buildPos].classList.add('filled');
-    btn.classList.add('used');
-    buildPos++;
-    if(buildPos < currentBuildWord.length) { slots[buildPos].classList.add('current'); }
-    else {
-      buildScore++;
-      document.getElementById('builder-score').textContent = `⭐ ${buildScore}`;
-      setTimeout(()=>{
-        buildIdx++;
-        if(buildIdx>=builderWords.length) showResult('builder-content','🎊','Výborně, Olivere!',`Složil jsi ${buildScore} slov! 🦖`,'initBuilder()');
-        else renderBuilder();
-      },600);
-    }
-  } else {
-    btn.style.animation='shake 0.4s'; btn.style.background='#f8d7da';
-    setTimeout(()=>{btn.style.animation='';btn.style.background='';},400);
-  }
-}
+            function showNext() {
+                if (current >= exercises.length) {
+                    state.correctAnswers = exercises.length;
+                    completeExercise();
+                    return;
+                }
+                const ex = exercises[current];
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="warm-up-instruction">${ex.text}</div>
+                    <div class="warm-up-emoji">${ex.emoji}</div>
+                    <button class="warm-up-next" onclick="window.nextWarmUp()">Hotovo! ✓</button>
+                `;
+                speak(ex.text, 0.9);
+                current++;
+                state.exerciseProgress = current;
+                updateProgress();
+            }
 
-// ==========================================================================
-// 5. ŘÍKANKY A JAZYKOLAMY (tongue twisters - expanded with dino ones)
-// ==========================================================================
-const twisters = [
-  { text:'<span class="hl">R</span>aptůrek <span class="hl">r</span>ychlý <span class="hl">r</span>áno <span class="hl">r</span>yje v <span class="hl">r</span>ůžové <span class="hl">r</span>okli.', sound:'R 🦖' },
-  { text:'<span class="hl">T</span>yrannosau<span class="hl">r</span>us <span class="hl">t</span>upě <span class="hl">t</span>upotal po <span class="hl">t</span>vrdé <span class="hl">t</span>rávě.', sound:'T a R 🦖' },
-  { text:'<span class="hl">S</span>tegosau<span class="hl">r</span>us <span class="hl">s</span>nědl <span class="hl">s</span>edm <span class="hl">s</span>ladkých <span class="hl">š</span>vestiek.', sound:'S a Š 🦕' },
-  { text:'<span class="hl">Š</span>el p<span class="hl">š</span>tro<span class="hl">s</span> <span class="hl">s</span> p<span class="hl">š</span>tro<span class="hl">s</span>icí a p<span class="hl">š</span>tro<span class="hl">s</span>áty.', sound:'Š a S' },
-  { text:'<span class="hl">T</span>ři<span class="hl">s</span>ta <span class="hl">t</span>ři<span class="hl">c</span>et <span class="hl">t</span>ři <span class="hl">s</span>t<span class="hl">ř</span>íbrných <span class="hl">s</span>t<span class="hl">ř</span>íkaček.', sound:'Ř a S' },
-  { text:'Na<span class="hl">š</span>e ko<span class="hl">č</span>ka ko<span class="hl">č</span>kuje ko<span class="hl">č</span>ku na<span class="hl">š</span>i.', sound:'Č a Š' },
-  { text:'<span class="hl">L</span>etě<span class="hl">l</span> pterodakty<span class="hl">l</span> <span class="hl">l</span>ehce <span class="hl">l</span>esem, <span class="hl">l</span>andova<span class="hl">l</span> na <span class="hl">l</span>ouce.', sound:'L 🦕' },
-  { text:'<span class="hl">C</span>vr<span class="hl">č</span>ek <span class="hl">c</span>vr<span class="hl">č</span>í pod <span class="hl">č</span>ere<span class="hl">š</span>ní, <span class="hl">č</span>ere<span class="hl">š</span>eň <span class="hl">c</span>vr<span class="hl">č</span>ení <span class="hl">s</span>ly<span class="hl">š</span>í.', sound:'C, Č a Š' },
-];
+            window.nextWarmUp = showNext;
+            showNext();
+        }
 
-let twistIdx = 0;
-function initTwister() { twistIdx = 0; renderTwister(); }
-function renderTwister() {
-  const item = twisters[twistIdx];
-  document.getElementById('twister-step').textContent = `${twistIdx+1}/${twisters.length}`;
-  document.getElementById('twister-content').innerHTML = `
-    <div class="step-counter">Procvičujeme: ${item.sound}</div>
-    <div style="font-size:3em">🦖</div>
-    <div class="instruction">Řekni nahlas:</div>
-    <div class="twister-text">${item.text}</div>
-    <div class="instruction" style="font-size:0.9em;color:#999;margin-top:8px">Nejdřív pomalu, pak rychleji!</div>
-    <button class="btn-next" onclick="nextTwister()">Další říkanka →</button>`;
-}
-function nextTwister() {
-  twistIdx++;
-  if(twistIdx>=twisters.length) {
-    twistIdx=0; showConfetti();
-    document.getElementById('twister-content').innerHTML = `
-      <div class="result-area"><div class="big-emoji">🦕</div>
-      <div class="result-text">Parádní, Olivere!</div>
-      <div class="result-score">Zvládl jsi všechny říkanky!</div>
-      <button class="btn-next" onclick="initTwister()">Znovu →</button></div>`;
-    return;
-  }
-  renderTwister();
-}
+        // ==================== TONGUE EXERCISES ====================
+        function initTongueEx() {
+            state.totalExerciseItems = 10;
+            let current = 0;
+            const exercises = [
+                { text: 'Jazýk ke špičce nosu!', emoji: '👃' },
+                { text: 'Jazýk na bradu!', emoji: '👇' },
+                { text: 'Jazýk vlevo!', emoji: '⬅️' },
+                { text: 'Jazýk vpravo!', emoji: '➡️' },
+                { text: 'Jezdeckí skokani! (hup-hup-hup)', emoji: '🐴' },
+                { text: 'Tygr! (RRRR)', emoji: '🐯' },
+                { text: 'Jazýk obejdi kruh!', emoji: '⭕' },
+                { text: 'Jazýk velký! (AH!)', emoji: '😮' },
+                { text: 'Jazýk malý! (mmm)', emoji: '👅' },
+                { text: 'Políbení pro maminku!', emoji: '👩' }
+            ];
 
-// ==========================================================================
-// 6. NAJDI ROZDÍL (find the different dino)
-// ==========================================================================
-const diffItems = [
-  { group:['🦕','🦕','🦖','🦕'], odd:2, hint:'Jeden dinosaurus je jiný!' },
-  { group:['🐸','🐸','🐸','🐢'], odd:3, hint:'Jedno zvířátko nepatří!' },
-  { group:['🌲','🌲','🌵','🌲'], odd:2, hint:'Jeden strom je jiný!' },
-  { group:['🍎','🍎','🍊','🍎'], odd:2, hint:'Jedno ovoce je jiné!' },
-  { group:['⭐','⭐','⭐','🌙'], odd:3, hint:'Co je na obloze jiné?' },
-  { group:['🦴','🦴','🪨','🦴'], odd:2, hint:'Jedna věc není kost!' },
-  { group:['🐟','🐟','🐟','🐙'], odd:3, hint:'Jedno zvířátko je jiné!' },
-  { group:['🦖','🦖','🦖','🐊'], odd:3, hint:'Kdo není dinosaurus?' },
-  { group:['🥚','🥚','🥚','⚽'], odd:3, hint:'Co není vajíčko?' },
-  { group:['🌋','🌋','⛰️','🌋'], odd:2, hint:'Jedna hora je jiná!' },
-  { group:['🐾','🐾','👣','🐾'], odd:2, hint:'Jedna stopa je jiná!' },
-  { group:['🦕','🦕','🦕','🐉'], odd:3, hint:'Kdo je drak a ne dinosaurus?' },
-];
+            function showNext() {
+                if (current >= exercises.length) {
+                    state.correctAnswers = exercises.length;
+                    completeExercise();
+                    return;
+                }
+                const ex = exercises[current];
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="tongue-instruction">${ex.text}</div>
+                    <div class="tongue-visual">${ex.emoji}</div>
+                    <button class="warm-up-next" onclick="window.nextTongueEx()">Hotovo! ✓</button>
+                `;
+                speak(ex.text, 0.9);
+                current++;
+                state.exerciseProgress = current;
+                updateProgress();
+            }
 
-let diffIdx=0, diffScore=0, diffAnswered=false;
-function initDiff() { diffIdx=0; diffScore=0; diffAnswered=false; shuffleArray(diffItems); renderDiff(); }
-function renderDiff() {
-  diffAnswered=false;
-  const item = diffItems[diffIdx];
-  document.getElementById('diff-score').textContent = `⭐ ${diffScore}`;
-  document.getElementById('diff-content').innerHTML = `
-    <div style="font-size:2em">🔍</div>
-    <div class="instruction">${item.hint}</div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${(diffIdx/diffItems.length)*100}%"></div></div>
-    <div class="options-grid">
-      ${item.group.map((e,i)=>`<button class="option-btn" onclick="checkDiff(this,${i},${item.odd})" style="font-size:2.5em;padding:20px">${e}</button>`).join('')}
-    </div>`;
-}
-function checkDiff(btn,chosen,odd) {
-  if(diffAnswered) return; diffAnswered=true;
-  if(chosen===odd) {
-    btn.classList.add('correct'); diffScore++;
-    document.getElementById('diff-score').textContent = `⭐ ${diffScore}`;
-    setTimeout(()=>{
-      diffIdx++;
-      if(diffIdx>=diffItems.length) showResult('diff-content','🔍','Máš oko jako orel!',`${diffScore} z ${diffItems.length} správně! 🦖`,'initDiff()');
-      else renderDiff();
-    },700);
-  } else { btn.classList.add('wrong'); setTimeout(()=>{diffAnswered=false;btn.classList.remove('wrong');},500); }
-}
+            window.nextTongueEx = showNext;
+            showNext();
+        }
 
-// ==========================================================================
-// 7. TLESKÁME SLABIKY (syllable counting)
-// ==========================================================================
-const syllItems = [
-  { word:'DI-NO', emoji:'🦕', syllables:2 },
-  { word:'STE-GO-SAU-RUS', emoji:'🦖', syllables:4 },
-  { word:'PES', emoji:'🐶', syllables:1 },
-  { word:'KO-ČKA', emoji:'🐱', syllables:2 },
-  { word:'MO-TÝL', emoji:'🦋', syllables:2 },
-  { word:'SLU-NÍČ-KO', emoji:'🌞', syllables:3 },
-  { word:'AU-TO', emoji:'🚗', syllables:2 },
-  { word:'ČO-KO-LÁ-DA', emoji:'🍫', syllables:4 },
-  { word:'LES', emoji:'🌲', syllables:1 },
-  { word:'DI-NO-SAU-RUS', emoji:'🦕', syllables:4 },
-  { word:'JAB-LKO', emoji:'🍎', syllables:2 },
-  { word:'VE-LO-CI-RAP-TOR', emoji:'🦖', syllables:5 },
-  { word:'RY-BA', emoji:'🐟', syllables:2 },
-  { word:'SO-PKA', emoji:'🌋', syllables:2 },
-];
+        // ==================== BLOWING CHALLENGES ====================
+        function initBlowing() {
+            state.totalExerciseItems = 5;
+            let round = 1;
 
-let syllIdx=0, syllScore=0, syllClaps=0, syllAnswered=false;
-function initSyll() { syllIdx=0; syllScore=0; shuffleArray(syllItems); renderSyll(); }
-function renderSyll() {
-  syllClaps=0; syllAnswered=false;
-  const item = syllItems[syllIdx];
-  document.getElementById('syll-score').textContent = `⭐ ${syllScore}`;
-  const boxes = Array(6).fill('').map((_,i)=>`<div class="syllable-box" id="sbox${i}">${i<item.syllables ? '' : ''}</div>`).join('');
-  document.getElementById('syll-content').innerHTML = `
-    <div class="big-emoji">${item.emoji}</div>
-    <div class="word-display">${item.word.replace(/-/g,' · ')}</div>
-    <div class="instruction">Kolikrát tleskneš? Ťukej na tleskátko!</div>
-    <div class="syllable-display">${boxes}</div>
-    <div class="clap-btn" onclick="doClap(${item.syllables})">👏</div>
-    <button class="btn-next" onclick="checkSyll(${item.syllables})" id="syll-check-btn">Hotovo ✓</button>`;
-}
-function doClap(max) {
-  if(syllAnswered) return;
-  if(syllClaps < 6) {
-    const box = document.getElementById('sbox'+syllClaps);
-    box.classList.add('active'); box.textContent = '👏';
-    syllClaps++;
-  }
-}
-function checkSyll(correct) {
-  if(syllAnswered) return; syllAnswered=true;
-  const btn = document.getElementById('syll-check-btn');
-  if(syllClaps === correct) {
-    btn.style.background = '#28a745'; btn.textContent = 'Správně! 🦕';
-    syllScore++;
-    document.getElementById('syll-score').textContent = `⭐ ${syllScore}`;
-    setTimeout(()=>{
-      syllIdx++;
-      if(syllIdx>=syllItems.length) showResult('syll-content','👏','Skvělé tleskání!',`${syllScore} z ${syllItems.length} správně! 🦖`,'initSyll()');
-      else renderSyll();
-    },1000);
-  } else {
-    btn.style.background = '#dc3545'; btn.textContent = `Zkus znovu! Má to ${correct} slabik`;
-    setTimeout(()=>{ syllAnswered=false; syllClaps=0;
-      for(let i=0;i<6;i++){const b=document.getElementById('sbox'+i); if(b){b.classList.remove('active');b.textContent='';}}
-      btn.style.background=''; btn.textContent='Hotovo ✓';
-    },1500);
-  }
-}
+            function showBlowingRound() {
+                if (round > 5) {
+                    state.correctAnswers = 5;
+                    completeExercise();
+                    return;
+                }
 
-// ==========================================================================
-// 8. CO SE RÝMUJE? (rhyming game)
-// ==========================================================================
-const rhymeItems = [
-  { word:'KOST', emoji:'🦴', options:[{e:'🌿',w:'List'},{e:'🐊',w:'Most'},{e:'🏠',w:'Dům'},{e:'🐟',w:'Ryba'}], correct:1 },
-  { word:'REX', emoji:'🦖', options:[{e:'🧦',w:'Flex'},{e:'🌲',w:'Strom'},{e:'🐶',w:'Pes'},{e:'🍎',w:'Jablko'}], correct:0 },
-  { word:'MÍČ', emoji:'⚽', options:[{e:'🚗',w:'Auto'},{e:'🏠',w:'Dům'},{e:'🔑',w:'Klíč'},{e:'🐱',w:'Kočka'}], correct:2 },
-  { word:'DŮM', emoji:'🏠', options:[{e:'🐍',w:'Had'},{e:'💨',w:'Dým'},{e:'🌞',w:'Slunce'},{e:'🦕',w:'Dino'}], correct:1 },
-  { word:'NOS', emoji:'👃', options:[{e:'🐶',w:'Pes'},{e:'🦕',w:'Dino'},{e:'🐕',w:'Vos'},{e:'🌲',w:'Strom'}], correct:2 },
-  { word:'PES', emoji:'🐶', options:[{e:'🌲',w:'Les'},{e:'🐱',w:'Kočka'},{e:'🍎',w:'Jablko'},{e:'🌋',w:'Sopka'}], correct:0 },
-  { word:'RAK', emoji:'🦞', options:[{e:'🦖',w:'Dino'},{e:'🐸',w:'Žába'},{e:'☁️',w:'Mrak'},{e:'🌊',w:'Moře'}], correct:2 },
-  { word:'LED', emoji:'🧊', options:[{e:'🍯',w:'Med'},{e:'🌞',w:'Slunce'},{e:'🦴',w:'Kost'},{e:'🐾',w:'Stopa'}], correct:0 },
-  { word:'HRA', emoji:'🎮', options:[{e:'🌲',w:'Strom'},{e:'⛰️',w:'Hora'},{e:'🐟',w:'Ryba'},{e:'🍰',w:'Dort'}], correct:1 },
-  { word:'DORT', emoji:'🍰', options:[{e:'🏃',w:'Sport'},{e:'🦕',w:'Dino'},{e:'🐶',w:'Pes'},{e:'🌋',w:'Sopka'}], correct:0 },
-];
+                const candleCount = 2 + round;
+                let candlesBlown = 0;
 
-let rhymeIdx=0, rhymeScore=0, rhymeAnswered=false;
-function initRhyme() { rhymeIdx=0; rhymeScore=0; shuffleArray(rhymeItems); renderRhyme(); }
-function renderRhyme() {
-  rhymeAnswered=false;
-  const item = rhymeItems[rhymeIdx];
-  document.getElementById('rhyme-score').textContent = `⭐ ${rhymeScore}`;
-  const opts = item.options.map((o,i)=>({...o,origIdx:i}));
-  // Don't shuffle options - correct index is fixed
-  document.getElementById('rhyme-content').innerHTML = `
-    <div class="instruction">🎵 Co se rýmuje s:</div>
-    <div class="rhyme-word">${item.emoji} ${item.word}</div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${(rhymeIdx/rhymeItems.length)*100}%"></div></div>
-    <div class="options-grid">
-      ${item.options.map((o,i)=>`<button class="option-btn" onclick="checkRhyme(this,${i},${item.correct})">
-        <span class="opt-emoji">${o.e}</span>${o.w}</button>`).join('')}
-    </div>`;
-}
-function checkRhyme(btn,chosen,correct) {
-  if(rhymeAnswered) return; rhymeAnswered=true;
-  if(chosen===correct) {
-    btn.classList.add('correct'); rhymeScore++;
-    document.getElementById('rhyme-score').textContent = `⭐ ${rhymeScore}`;
-    setTimeout(()=>{
-      rhymeIdx++;
-      if(rhymeIdx>=rhymeItems.length) showResult('rhyme-content','🎵','Básník Oliver!',`${rhymeScore} z ${rhymeItems.length} rýmů! 🦕`,'initRhyme()');
-      else renderRhyme();
-    },700);
-  } else { btn.classList.add('wrong'); setTimeout(()=>{rhymeAnswered=false;btn.classList.remove('wrong');},500); }
-}
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="exercise-title">Foukat koláčové svíčky! 🎂</div>
+                    <div style="color: white; font-size: 1.3em; margin: 20px 0;">Kolo ${round}/5 - ${candleCount} svíček</div>
+                    <div class="candles-container" id="candlesContainer"></div>
+                    <div style="color: white; font-size: 1.2em; margin-top: 20px;" id="blown">Foukal: 0/${candleCount}</div>
+                `;
 
-// ==========================================================================
-// 9. DINO STÍNY (shadow matching)
-// ==========================================================================
-const shadowItems = [
-  { target:'🦕', targetName:'Brontosaurus', options:['🦕','🦖','🐊','🐉'] },
-  { target:'🦖', targetName:'T-Rex', options:['🐉','🦕','🦖','🐊'] },
-  { target:'🐢', targetName:'Želva', options:['🐸','🐢','🐍','🦎'] },
-  { target:'🦋', targetName:'Motýl', options:['🐝','🐛','🦋','🐞'] },
-  { target:'🐘', targetName:'Slon', options:['🦏','🐘','🦛','🐂'] },
-  { target:'🐙', targetName:'Chobotnice', options:['🐟','🦀','🐚','🐙'] },
-  { target:'🦅', targetName:'Orel', options:['🦅','🐦','🦆','🦉'] },
-  { target:'🐊', targetName:'Krokodýl', options:['🦎','🐍','🐊','🐸'] },
-  { target:'🐬', targetName:'Delfín', options:['🐟','🐬','🦈','🐳'] },
-  { target:'🦉', targetName:'Sovička', options:['🦆','🐦','🦅','🦉'] },
-];
+                const container = document.getElementById('candlesContainer');
+                for (let i = 0; i < candleCount; i++) {
+                    const candle = document.createElement('div');
+                    candle.className = 'candle';
+                    candle.innerHTML = '<div class="flame">🔥</div><div class="candle-stick">🕯️</div>';
+                    candle.onclick = () => {
+                        if (!candle.classList.contains('blown')) {
+                            candle.classList.add('blown');
+                            candlesBlown++;
+                            document.getElementById('blown').textContent = `Foukal: ${candlesBlown}/${candleCount}`;
+                            if (candlesBlown === candleCount) {
+                                state.correctAnswers++;
+                                state.exerciseProgress = round;
+                                updateProgress();
+                                setTimeout(() => {
+                                    round++;
+                                    showBlowingRound();
+                                }, 800);
+                            }
+                        }
+                    };
+                    container.appendChild(candle);
+                }
 
-let shadowIdx=0, shadowScore=0, shadowAnswered=false;
-function initShadow() { shadowIdx=0; shadowScore=0; shuffleArray(shadowItems); renderShadow(); }
-function renderShadow() {
-  shadowAnswered=false;
-  const item = shadowItems[shadowIdx];
-  const correctIdx = item.options.indexOf(item.target);
-  document.getElementById('shadow-score').textContent = `⭐ ${shadowScore}`;
-  document.getElementById('shadow-content').innerHTML = `
-    <div class="instruction">Kdo se schovává ve stínu?</div>
-    <div style="font-size:5em;filter:brightness(0);margin:5px 0">${item.target}</div>
-    <div class="word-display">${item.targetName}</div>
-    <div class="progress-bar"><div class="progress-fill" style="width:${(shadowIdx/shadowItems.length)*100}%"></div></div>
-    <div class="shadow-grid">
-      ${item.options.map((o,i)=>`<button class="shadow-btn" onclick="checkShadow(this,${i},${correctIdx})">
-        <span class="shadow-emoji">${o}</span></button>`).join('')}
-    </div>`;
-}
-function checkShadow(btn,chosen,correct) {
-  if(shadowAnswered) return; shadowAnswered=true;
-  if(chosen===correct) {
-    btn.classList.add('correct'); shadowScore++;
-    document.getElementById('shadow-score').textContent = `⭐ ${shadowScore}`;
-    setTimeout(()=>{
-      shadowIdx++;
-      if(shadowIdx>=shadowItems.length) showResult('shadow-content','🌟','Detektiv Oliver!',`${shadowScore} z ${shadowItems.length} stínů! 🦕`,'initShadow()');
-      else renderShadow();
-    },700);
-  } else { btn.classList.add('wrong'); setTimeout(()=>{shadowAnswered=false;btn.classList.remove('wrong');},500); }
-}
+                speak('Foukat svíčky na koláči! ' + candleCount + ' svíček');
+            }
 
-// ==========================================================================
-// 10. KAM TO PATŘÍ? (categories / sorting)
-// ==========================================================================
-const catItems = [
-  { instruction:'Roztřiď: Dinosauři vs. dnešní zvířata', cat1:'🦕 Dinosauři', cat2:'🐶 Dnes',
-    items:[
-      {e:'🦖',c:1},{e:'🐶',c:2},{e:'🦕',c:1},{e:'🐱',c:2},{e:'🐊',c:2},{e:'🦴',c:1}
-    ]},
-  { instruction:'Roztřiď: Na zemi vs. ve vodě', cat1:'🌿 Země', cat2:'🌊 Voda',
-    items:[
-      {e:'🐶',c:1},{e:'🐟',c:2},{e:'🦖',c:1},{e:'🐙',c:2},{e:'🐱',c:1},{e:'🐬',c:2}
-    ]},
-  { instruction:'Roztřiď: Ovoce vs. zelenina', cat1:'🍎 Ovoce', cat2:'🥕 Zelenina',
-    items:[
-      {e:'🍎',c:1},{e:'🥕',c:2},{e:'🍌',c:1},{e:'🥒',c:2},{e:'🍊',c:1},{e:'🥦',c:2}
-    ]},
-  { instruction:'Roztřiď: Létá vs. nelétá', cat1:'✈️ Létá', cat2:'🚫 Nelétá',
-    items:[
-      {e:'🦅',c:1},{e:'🐶',c:2},{e:'🦋',c:1},{e:'🐱',c:2},{e:'🐝',c:1},{e:'🐟',c:2}
-    ]},
-  { instruction:'Roztřiď: Velké vs. malé', cat1:'🐘 Velké', cat2:'🐜 Malé',
-    items:[
-      {e:'🦕',c:1},{e:'🐜',c:2},{e:'🐘',c:1},{e:'🐛',c:2},{e:'🦖',c:1},{e:'🐞',c:2}
-    ]},
-];
+            showBlowingRound();
+        }
 
-let catIdx=0, catScore=0, catPlaced=0, catTotal=0, currentCatItems=[];
-function initCat() { catIdx=0; catScore=0; shuffleArray(catItems); renderCat(); }
-function renderCat() {
-  catPlaced=0;
-  const item = catItems[catIdx];
-  currentCatItems = [...item.items];
-  catTotal = currentCatItems.length;
-  shuffleArray(currentCatItems);
-  document.getElementById('cat-score').textContent = `⭐ ${catScore}`;
-  document.getElementById('cat-content').innerHTML = `
-    <div class="instruction">${item.instruction}</div>
-    <div class="category-zones">
-      <div class="category-zone" id="zone1" onclick="placeToCat(1)">
-        <div class="zone-label">${item.cat1}</div>
-        <div id="zone1-items"></div>
-      </div>
-      <div class="category-zone" id="zone2" onclick="placeToCat(2)">
-        <div class="zone-label">${item.cat2}</div>
-        <div id="zone2-items"></div>
-      </div>
-    </div>
-    <div class="instruction" style="font-size:1em;color:#999">Ťukni na obrázek a pak na správnou skupinu:</div>
-    <div id="cat-items-pool" style="text-align:center;margin:5px 0">
-      ${currentCatItems.map((it,i)=>`<span class="draggable-item" id="citem${i}" onclick="selectCatItem(${i})">${it.e}</span>`).join('')}
-    </div>
-    <div class="progress-bar"><div class="progress-fill" id="cat-progress" style="width:0%"></div></div>`;
-}
-let selectedCatItem = -1;
-function selectCatItem(idx) {
-  document.querySelectorAll('.draggable-item').forEach(d=>d.style.background='');
-  const el = document.getElementById('citem'+idx);
-  if(el.classList.contains('placed')) return;
-  selectedCatItem = idx;
-  el.style.background = 'rgba(102,126,234,0.2)';
-  el.style.borderRadius = '12px';
-}
-function placeToCat(zone) {
-  if(selectedCatItem < 0) return;
-  const item = currentCatItems[selectedCatItem];
-  const el = document.getElementById('citem'+selectedCatItem);
-  if(item.c === zone) {
-    el.classList.add('placed');
-    const zoneEl = document.getElementById('zone'+zone+'-items');
-    zoneEl.innerHTML += `<span style="font-size:2em;margin:2px">${item.e}</span>`;
-    catPlaced++;
-    document.getElementById('cat-progress').style.width = `${(catPlaced/catTotal)*100}%`;
-    selectedCatItem = -1;
-    if(catPlaced >= catTotal) {
-      catScore++;
-      document.getElementById('cat-score').textContent = `⭐ ${catScore}`;
-      setTimeout(()=>{
-        catIdx++;
-        if(catIdx>=catItems.length) showResult('cat-content','📦','Super třídění!',`${catScore} z ${catItems.length} úkolů! 🦖`,'initCat()');
-        else renderCat();
-      },800);
-    }
-  } else {
-    const zoneEl = document.getElementById('zone'+zone);
-    zoneEl.style.background = '#f8d7da';
-    setTimeout(()=>{ zoneEl.style.background=''; },400);
-    el.style.background = '';
-    selectedCatItem = -1;
-  }
-}
-</script>
+        // ==================== ANIMAL SOUNDS ====================
+        function initAnimalSounds() {
+            state.totalExerciseItems = 10;
+            const animals = [
+                { name: 'Had', emoji: '🐍', sound: 'SSSSSS' },
+                { name: 'Včela', emoji: '🐝', sound: 'BZZZZZ' },
+                { name: 'Kočka', emoji: '🐱', sound: 'MRRRRR' },
+                { name: 'Vlak', emoji: '🚂', sound: 'ČČČ-ČČČ' },
+                { name: 'Vítr', emoji: '💨', sound: 'ŠŠŠŠŠŠ' },
+                { name: 'Kráva', emoji: '🐄', sound: 'MÚÚÚÚ' },
+                { name: 'Pes', emoji: '🐕', sound: 'HAF HAF' },
+                { name: 'Žába', emoji: '🐸', sound: 'KVA KVA' },
+                { name: 'Delfín', emoji: '🐬', sound: 'KLIK KLIK' },
+                { name: 'Lev', emoji: '🦁', sound: 'RRRROAARRR' }
+            ];
+
+            let idx = 0;
+
+            function showAnimal() {
+                if (idx >= animals.length) {
+                    state.correctAnswers = animals.length;
+                    completeExercise();
+                    return;
+                }
+
+                const animal = animals[idx];
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div style="font-size: 80px; margin: 20px 0;">${animal.emoji}</div>
+                    <div class="instruction-text">${animal.name}</div>
+                    <div class="instruction-text" style="font-size: 1.8em; color: var(--primary);">"${animal.sound}"</div>
+                    <button class="play-btn" onclick="speak('${animal.sound}')">Slyšet znovu 🔊</button>
+                    <button class="said-it-btn" onclick="window.nextAnimal()">Řekl jsem to! 🎤</button>
+                `;
+
+                speak(animal.sound, 0.9);
+            }
+
+            window.nextAnimal = () => {
+                state.correctAnswers++;
+                idx++;
+                state.exerciseProgress = idx;
+                updateProgress();
+                showAnimal();
+            };
+
+            showAnimal();
+        }
+
+        // ==================== STARTING SOUND ====================
+        function initStartSound() {
+            state.totalExerciseItems = 20;
+            const allWords = [];
+            Object.values(WORDS_DB).forEach(soundWords => {
+                allWords.push(...soundWords);
+            });
+
+            const items = getRandomItems(allWords, 20);
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= items.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const word = items[current];
+                const firstLetter = word.text[0].toUpperCase();
+                const options = [firstLetter];
+
+                const allLetters = 'ABCČDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                while (options.length < 4) {
+                    const opt = allLetters[Math.floor(Math.random() * allLetters.length)];
+                    if (!options.includes(opt)) options.push(opt);
+                }
+
+                const shuffled = options.sort(() => Math.random() - 0.5);
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div>${wordImg(word.text.toUpperCase(), word.emoji)}</div>
+                    <div class="word-display">${word.text}</div>
+                    <div class="instruction-text">Jakou hlásku slyšíš na začátku?</div>
+                    <div class="button-group">
+                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="window.checkStartSound('${opt}', '${firstLetter}', ${i})">${opt}</button>`).join('')}
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                speak(word.text);
+            }
+
+            window.checkStartSound = (selected, correct, idx) => {
+                const btn = document.querySelectorAll('.btn-option')[idx];
+                if (selected === correct) {
+                    btn.classList.add('correct');
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else {
+                    btn.classList.add('wrong');
+                    speak('Zkus to znovu');
+                }
+            };
+
+            window.skipQuestion = () => {
+                current++;
+                state.exerciseProgress = current;
+                updateProgress();
+                showQuestion();
+            };
+
+            showQuestion();
+        }
+
+        // ==================== PICTURE-WORD MATCHING ====================
+        function initPictureWord() {
+            state.totalExerciseItems = 20;
+            const allWords = [];
+            Object.values(WORDS_DB).forEach(soundWords => {
+                allWords.push(...soundWords);
+            });
+
+            const items = getRandomItems(allWords, 20);
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= items.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const word = items[current];
+                const otherWords = getRandomItems(allWords.filter(w => w.text !== word.text), 3);
+                const options = [word, ...otherWords].sort(() => Math.random() - 0.5);
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="word-display">${word.text}</div>
+                    <div class="instruction-text">Které je to?</div>
+                    <div class="options-grid">
+                        ${options.map((opt, i) => `
+                            <div class="option-item" onclick="window.checkPictureWord('${opt.text}', '${word.text}', ${i})">
+                                ${opt.img && opt.img.includes('unsplash') ? `<img src="${opt.img}" alt="" loading="lazy" onerror="this.style.display='none'" class="option-image">` : ''}
+                                <div class="option-emoji">${opt.emoji}</div>
+                                <div class="option-text">${opt.text}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                speak(word.text);
+            }
+
+            window.checkPictureWord = (selected, correct, idx) => {
+                const item = document.querySelectorAll('.option-item')[idx];
+                if (selected === correct) {
+                    item.style.background = 'var(--success)';
+                    item.style.color = 'white';
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else {
+                    item.style.animation = 'wrongAnswer 0.5s ease';
+                    speak('Zkus to znovu');
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== LISTEN AND CHOOSE ====================
+        function initListenChoose() {
+            state.totalExerciseItems = 15;
+            const allWords = [];
+            Object.values(WORDS_DB).forEach(soundWords => {
+                allWords.push(...soundWords);
+            });
+
+            const items = getRandomItems(allWords, 15);
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= items.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const word = items[current];
+                const otherWords = getRandomItems(allWords.filter(w => w.text !== word.text), 3);
+                const options = [word, ...otherWords].sort(() => Math.random() - 0.5);
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="instruction-text">Který obrázek slyšíš?</div>
+                    <button class="play-btn" onclick="speak('${word.text}')">Slyšet znovu 🔊</button>
+                    <div class="options-grid" style="margin-top: 30px;">
+                        ${options.map((opt, i) => `
+                            <div class="option-item" onclick="window.checkListenChoose('${opt.text}', '${word.text}', ${i})">
+                                ${opt.img && opt.img.includes('unsplash') ? `<img src="${opt.img}" alt="" loading="lazy" onerror="this.style.display='none'" class="option-image">` : ''}
+                                <div class="option-emoji">${opt.emoji}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                speak(word.text);
+            }
+
+            window.checkListenChoose = (selected, correct, idx) => {
+                const item = document.querySelectorAll('.option-item')[idx];
+                if (selected === correct) {
+                    item.style.background = 'var(--success)';
+                    item.style.color = 'white';
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else {
+                    item.style.animation = 'wrongAnswer 0.5s ease';
+                    speak('Zkus to znovu');
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== FILL IN THE LETTER ====================
+        function initFillLetter() {
+            state.totalExerciseItems = 15;
+            const allWords = [];
+            Object.values(WORDS_DB).forEach(soundWords => {
+                allWords.push(...soundWords);
+            });
+
+            const items = getRandomItems(allWords, 15);
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= items.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const word = items[current];
+                const idx = Math.floor(Math.random() * word.text.length);
+                const letter = word.text[idx].toUpperCase();
+                const withGap = word.text.split('').map((l, i) => i === idx ? '_' : l).join('');
+
+                const options = [letter];
+                const allLetters = 'ABCČDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+                while (options.length < 4) {
+                    const opt = allLetters[Math.floor(Math.random() * allLetters.length)];
+                    if (!options.includes(opt)) options.push(opt);
+                }
+
+                const shuffled = options.sort(() => Math.random() - 0.5);
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div>${wordImg(word.text.toUpperCase(), word.emoji)}</div>
+                    <div class="letter-gap-display">${withGap.toUpperCase()}</div>
+                    <div class="instruction-text">Jaké písmeno chybí?</div>
+                    <div class="letter-gap-options">
+                        ${shuffled.map((opt, i) => `<button class="letter-gap-btn" onclick="window.checkLetter('${opt}', '${letter}', ${i})">${opt}</button>`).join('')}
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                speak(withGap);
+            }
+
+            window.checkLetter = (selected, correct, idx) => {
+                const btn = document.querySelectorAll('.letter-gap-btn')[idx];
+                if (selected === correct) {
+                    btn.classList.add('correct');
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else {
+                    btn.classList.add('wrong');
+                    speak('Zkus to znovu');
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== SOUND POSITION ====================
+        function initSoundPosition() {
+            state.totalExerciseItems = 15;
+            const allWords = [];
+            Object.values(WORDS_DB).forEach(soundWords => {
+                allWords.push(...soundWords);
+            });
+
+            const items = getRandomItems(allWords, 15);
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= items.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const word = items[current];
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div>${wordImg(word.text.toUpperCase(), word.emoji)}</div>
+                    <div class="word-display">${word.text}</div>
+                    <div class="instruction-text">Kde slyšíš zvuk "${word.text[0]}"?</div>
+                    <div class="sound-position-options">
+                        <button class="position-btn" onclick="window.checkPosition('start', '${word.pos}')">ZAČÁTEK 🟢</button>
+                        <button class="position-btn" onclick="window.checkPosition('mid', '${word.pos}')">UPROSTŘED 🟡</button>
+                        <button class="position-btn" onclick="window.checkPosition('end', '${word.pos}')">KONEC 🔴</button>
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                speak(word.text);
+            }
+
+            window.checkPosition = (selected, correct) => {
+                const btns = document.querySelectorAll('.position-btn');
+                btns.forEach(b => b.disabled = true);
+
+                if (selected === correct) {
+                    btns.forEach(b => {
+                        if (b.textContent.includes(correct === 'start' ? 'ZAČÁTEK' : correct === 'mid' ? 'UPROSTŘED' : 'KONEC')) {
+                            b.classList.add('correct');
+                        }
+                    });
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else {
+                    btns.forEach(b => {
+                        if (b.textContent.includes(selected === 'start' ? 'ZAČÁTEK' : selected === 'mid' ? 'UPROSTŘED' : 'KONEC')) {
+                            b.classList.add('wrong');
+                        }
+                    });
+                    speak('Zkus to znovu');
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== WORD BUILDER ====================
+        function initWordBuilder() {
+            state.totalExerciseItems = 15;
+            const allWords = [];
+            Object.values(WORDS_DB).forEach(soundWords => {
+                allWords.push(...soundWords);
+            });
+
+            const items = getRandomItems(allWords, 15);
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= items.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const word = items[current];
+                const letters = word.text.toUpperCase().split('');
+                const shuffled = [...letters].sort(() => Math.random() - 0.5);
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div>${wordImg(word.text.toUpperCase(), word.emoji)}</div>
+                    <div class="instruction-text">Skládej slovo z písmen!</div>
+                    <div class="letter-slots" id="slots">
+                        ${letters.map(() => '<div class="letter-slot"></div>').join('')}
+                    </div>
+                    <div class="letter-options" id="options">
+                        ${shuffled.map((l, i) => `<button class="letter-btn" data-letter="${l}" onclick="window.selectLetter('${l}', ${i})">${l}</button>`).join('')}
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                window.selectedLetters = [];
+                window.targetLetters = letters;
+                speak(word.text);
+            }
+
+            window.selectLetter = (letter, idx) => {
+                const btn = document.querySelectorAll('.letter-btn')[idx];
+                btn.classList.add('used');
+                btn.disabled = true;
+
+                window.selectedLetters.push(letter);
+                const slots = document.querySelectorAll('.letter-slot');
+                slots[window.selectedLetters.length - 1].textContent = letter;
+
+                if (window.selectedLetters.length === window.targetLetters.length) {
+                    const correct = window.selectedLetters.join('') === window.targetLetters.join('');
+                    if (correct) {
+                        state.correctAnswers++;
+                        speak('Výborně! Slovo je ' + window.targetLetters.join(''));
+                        setTimeout(() => {
+                            current++;
+                            state.exerciseProgress = current;
+                            updateProgress();
+                            showQuestion();
+                        }, 1000);
+                    } else {
+                        speak('To není správně. Zkus to znovu.');
+                        setTimeout(() => {
+                            showQuestion();
+                        }, 1500);
+                    }
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== TONGUE TWISTERS ====================
+        function initTwisters() {
+            state.totalExerciseItems = 15;
+            const twisters = [
+                { text: 'Ř-ř-řeka řepu řízne ...', highlight: 'Ř' },
+                { text: 'Ssslon sbírá slunečnice ... ssschvatal!', highlight: 'S' },
+                { text: 'Třetí třeba třešně ... tmaví tři!', highlight: 'Ť' },
+                { text: 'Červ, čokoláda, čepice ... Čéko!', highlight: 'Č' },
+                { text: 'Žába žebrá žlutě žije ... žlutě!', highlight: 'Ž' },
+                { text: 'Lev líbá list ... Líba!', highlight: 'L' },
+                { text: 'Šnek v školce ... Šššš!', highlight: 'Š' },
+                { text: 'Zajíc zdobí zámek ... Já zas!', highlight: 'Z' },
+                { text: 'Krab koupel krásný krokodýla ... Krr!', highlight: 'K' },
+                { text: 'Delfín doprovází duhu ... Dú!', highlight: 'D' },
+                { text: 'Dědeček dělá čaj ... Dě!', highlight: 'Ď' },
+                { text: 'Muž mele mouku ... Mmm!', highlight: 'M' },
+                { text: 'Nová noc nesplní nic ... Nnn!', highlight: 'N' },
+                { text: 'Počet psů připravuje psí pokoj ... Psí!', highlight: 'P' },
+                { text: 'Vinobraní víno v únoru ... Vvv!', highlight: 'V' }
+            ];
+
+            let current = 0;
+
+            function showTwister() {
+                if (current >= twisters.length) {
+                    state.correctAnswers = twisters.length;
+                    completeExercise();
+                    return;
+                }
+
+                const twister = twisters[current];
+                const html = twister.text.split('').map(char => {
+                    if (char.toUpperCase() === twister.highlight.toUpperCase()) {
+                        return `<span class="highlight">${char}</span>`;
+                    }
+                    return char;
+                }).join('');
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="instruction-text">Zopakuj za mnou!</div>
+                    <div class="twister-text">${html}</div>
+                    <button class="play-btn" onclick="speak('${twister.text.replace(/'/g, '\\\'')}')">Slyšet znovu 🔊</button>
+                    <button class="warm-up-next" onclick="window.nextTwister()">Řekl jsem to! 🎤</button>
+                `;
+
+                speak(twister.text);
+            }
+
+            window.nextTwister = () => {
+                state.correctAnswers++;
+                current++;
+                state.exerciseProgress = current;
+                updateProgress();
+                showTwister();
+            };
+
+            showTwister();
+        }
+
+        // ==================== SYLLABLE COUNTING ====================
+        function initSyllables() {
+            state.totalExerciseItems = 20;
+            const allWords = [];
+            Object.values(WORDS_DB).forEach(soundWords => {
+                allWords.push(...soundWords);
+            });
+
+            const items = getRandomItems(allWords, 20);
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= items.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const word = items[current];
+                const syls = word.syl || 2;
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div>${wordImg(word.text.toUpperCase(), word.emoji)}</div>
+                    <div class="word-display">${word.text}</div>
+                    <div class="instruction-text">Kolik slabik?</div>
+                    <div class="syllables" id="sylDisplay"></div>
+                    <button class="clap-btn" onclick="window.clapSyllable()">Tleskej 👏</button>
+                    <div class="clap-counter" id="clapCount">Tleskl jsi: 0/${syls}</div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                const display = document.getElementById('sylDisplay');
+                for (let i = 0; i < syls; i++) {
+                    const syl = document.createElement('div');
+                    syl.className = 'syllable';
+                    syl.textContent = word.text.substring(Math.floor(word.text.length / syls * i), Math.floor(word.text.length / syls * (i + 1)));
+                    display.appendChild(syl);
+                }
+
+                window.clapCount = 0;
+                window.targetClaps = syls;
+                speak(word.text);
+            }
+
+            window.clapSyllable = () => {
+                window.clapCount++;
+                document.getElementById('clapCount').textContent = `Tleskl jsi: ${window.clapCount}/${window.targetClaps}`;
+                speak('Tlsk!', 2);
+
+                if (window.clapCount === window.targetClaps) {
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else if (window.clapCount > window.targetClaps) {
+                    speak('Moc!');
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== RHYMING ====================
+        function initRhyming() {
+            state.totalExerciseItems = 15;
+            const rhymeGroups = [
+                { word: 'kočka', options: ['tečka', 'řeka', 'sova'] },
+                { word: 'pes', options: ['les', 'led', 'rek'] },
+                { word: 'dům', options: ['tům', 'rum', 'sen'] },
+                { word: 'měsíc', options: ['hlásíc', 'skok', 'list'] },
+                { word: 'hrad', options: ['sad', 'ráno', 'sen'] },
+                { word: 'les', options: ['pes', 'dům', 'hora'] },
+                { word: 'květina', options: ['mina', 'hora', 'les'] },
+                { word: 'balón', options: ['slón', 'dům', 'led'] },
+                { word: 'rok', options: ['bok', 'les', 'hora'] },
+                { word: 'sníh', options: ['kvíč', 'les', 'den'] },
+                { word: 'mais', options: ['mais', 'les', 'dům'] },
+                { word: 'koule', options: ['moule', 'pes', 'dům'] },
+                { word: 'kapr', options: ['čapr', 'les', 'hora'] },
+                { word: 'palice', options: ['salice', 'les', 'hora'] },
+                { word: 'louka', options: ['rouka', 'hora', 'les'] }
+            ];
+
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= rhymeGroups.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const group = rhymeGroups[current];
+                const correctIdx = 0;
+                const shuffled = [group.options[0], ...getRandomItems(Object.values(WORDS_DB).flat().filter(w => w.text !== group.word).map(w => w.text), 3)].sort(() => Math.random() - 0.5);
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="word-display">${group.word}</div>
+                    <div class="instruction-text">Které slovo se rýmuje?</div>
+                    <div class="rhyme-options">
+                        ${shuffled.map((word, i) => `
+                            <div class="rhyme-card" onclick="window.checkRhyme('${word}', '${group.options[0]}', ${i})">
+                                <div class="rhyme-emoji">🎵</div>
+                                <div>${word}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                speak(group.word);
+            }
+
+            window.checkRhyme = (selected, correct, idx) => {
+                const card = document.querySelectorAll('.rhyme-card')[idx];
+                if (selected === correct) {
+                    card.classList.add('correct');
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else {
+                    card.classList.add('wrong');
+                    speak('Zkus to znovu');
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== SPOT THE ODD ONE ====================
+        function initOddOne() {
+            state.totalExerciseItems = 15;
+            const oddGroups = [
+                { correct: 2, items: ['🐶', '🐱', '🐠', '🦴'] },
+                { correct: 2, items: ['🍎', '🍊', '🥕', '🍌'] },
+                { correct: 1, items: ['🚗', '🚕', '✈️', '🚙'] },
+                { correct: 0, items: ['❄️', '🌞', '🌧️', '⛅'] },
+                { correct: 1, items: ['🦁', '🐯', '🦋', '🦒'] },
+                { correct: 0, items: ['📚', '📖', '✏️', '🖊️'] },
+                { correct: 2, items: ['🍕', '🍔', '🌮', '🧲'] },
+                { correct: 3, items: ['🎨', '🖌️', '🎭', '⚽'] },
+                { correct: 1, items: ['👕', '👔', '🧦', '👖'] },
+                { correct: 0, items: ['🌳', '🌲', '🌴', '🌻'] },
+                { correct: 2, items: ['🎸', '🎹', '🎤', '🎮'] },
+                { correct: 0, items: ['🐔', '🐄', '🦆', '🐑'] },
+                { correct: 3, items: ['🍽️', '🥄', '🔪', '🧂'] },
+                { correct: 1, items: ['🏠', '🏢', '🛏️', '🏬'] },
+                { correct: 2, items: ['💎', '👑', '⌚', '💍'] }
+            ];
+
+            let current = 0;
+
+            function showQuestion() {
+                if (current >= oddGroups.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const group = oddGroups[current];
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="instruction-text">Která věc nepatří?</div>
+                    <div class="odd-options">
+                        ${group.items.map((item, i) => `
+                            <div class="odd-card" onclick="window.checkOddOne(${i}, ${group.correct})">
+                                <div class="odd-emoji">${item}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+            }
+
+            window.checkOddOne = (selected, correct) => {
+                const cards = document.querySelectorAll('.odd-card');
+                if (selected === correct) {
+                    cards[selected].classList.add('correct');
+                    state.correctAnswers++;
+                    speak('Výborně!');
+                    setTimeout(() => {
+                        current++;
+                        state.exerciseProgress = current;
+                        updateProgress();
+                        showQuestion();
+                    }, 600);
+                } else {
+                    cards[selected].classList.add('wrong');
+                    speak('Zkus to znovu');
+                }
+            };
+
+            showQuestion();
+        }
+
+        // ==================== CATEGORIES ====================
+        function initCategories() {
+            state.totalExerciseItems = 8;
+            const categories = [
+                {
+                    category1: { name: 'Zvířata', emoji: '🦁' },
+                    category2: { name: 'Potraviny', emoji: '🍎' },
+                    items: [
+                        { emoji: '🐶', category: 0 },
+                        { emoji: '🍕', category: 1 },
+                        { emoji: '🐱', category: 0 },
+                        { emoji: '🍊', category: 1 }
+                    ]
+                },
+                {
+                    category1: { name: 'Dům', emoji: '🏠' },
+                    category2: { name: 'Zahrada', emoji: '🌳' },
+                    items: [
+                        { emoji: '🪑', category: 0 },
+                        { emoji: '🌸', category: 1 },
+                        { emoji: '🛏️', category: 0 },
+                        { emoji: '🌿', category: 1 }
+                    ]
+                },
+                {
+                    category1: { name: 'Léto', emoji: '☀️' },
+                    category2: { name: 'Zima', emoji: '❄️' },
+                    items: [
+                        { emoji: '🏖️', category: 0 },
+                        { emoji: '⛷️', category: 1 },
+                        { emoji: '🌊', category: 0 },
+                        { emoji: '⛄', category: 1 }
+                    ]
+                },
+                {
+                    category1: { name: 'Jídlo', emoji: '🍽️' },
+                    category2: { name: 'Pití', emoji: '🥤' },
+                    items: [
+                        { emoji: '🍪', category: 0 },
+                        { emoji: '☕', category: 1 },
+                        { emoji: '🍕', category: 0 },
+                        { emoji: '🧃', category: 1 }
+                    ]
+                },
+                {
+                    category1: { name: 'Červená', emoji: '🔴' },
+                    category2: { name: 'Modrá', emoji: '🔵' },
+                    items: [
+                        { emoji: '🍎', category: 0 },
+                        { emoji: '🌊', category: 1 },
+                        { emoji: '❤️', category: 0 },
+                        { emoji: '🧿', category: 1 }
+                    ]
+                },
+                {
+                    category1: { name: 'Doprava', emoji: '🚗' },
+                    category2: { name: 'Sport', emoji: '⚽' },
+                    items: [
+                        { emoji: '🚕', category: 0 },
+                        { emoji: '🏀', category: 1 },
+                        { emoji: '✈️', category: 0 },
+                        { emoji: '🏐', category: 1 }
+                    ]
+                },
+                {
+                    category1: { name: 'Hudba', emoji: '🎵' },
+                    category2: { name: 'Sport', emoji: '⚽' },
+                    items: [
+                        { emoji: '🎸', category: 0 },
+                        { emoji: '🏌️', category: 1 },
+                        { emoji: '🎹', category: 0 },
+                        { emoji: '🎾', category: 1 }
+                    ]
+                },
+                {
+                    category1: { name: 'Den', emoji: '🌞' },
+                    category2: { name: 'Noc', emoji: '🌙' },
+                    items: [
+                        { emoji: '🌅', category: 0 },
+                        { emoji: '⭐', category: 1 },
+                        { emoji: '🌻', category: 0 },
+                        { emoji: '🦇', category: 1 }
+                    ]
+                }
+            ];
+
+            let current = 0;
+            let selectedItem = null;
+
+            function showCategory() {
+                if (current >= categories.length) {
+                    completeExercise();
+                    return;
+                }
+
+                const cat = categories[current];
+
+                document.getElementById('exerciseContent').innerHTML = `
+                    <div class="instruction-text">Seřaď věci do skupin!</div>
+                    <div class="items-to-sort" id="itemsToSort">
+                        ${cat.items.map((item, i) => `
+                            <div class="sort-item" data-item="${i}" onclick="window.selectSortItem(${i})">${item.emoji}</div>
+                        `).join('')}
+                    </div>
+                    <div class="sorting-area">
+                        <div class="category">
+                            <div class="category-title">${cat.category1.emoji} ${cat.category1.name}</div>
+                            <div class="category-items" data-category="0" onclick="window.sortItem(0)">
+                                Klikni sem
+                            </div>
+                        </div>
+                        <div class="category">
+                            <div class="category-title">${cat.category2.emoji} ${cat.category2.name}</div>
+                            <div class="category-items" data-category="1" onclick="window.sortItem(1)">
+                                Klikni sem
+                            </div>
+                        </div>
+                    </div>
+                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                `;
+
+                window.currentCategory = cat;
+                window.currentSelected = null;
+            }
+
+            window.selectSortItem = (idx) => {
+                document.querySelectorAll('.sort-item').forEach(i => i.classList.remove('selected'));
+                document.querySelector(`.sort-item[data-item="${idx}"]`).classList.add('selected');
+                window.currentSelected = idx;
+            };
+
+            window.sortItem = (categoryIdx) => {
+                if (window.currentSelected === null) return;
+
+                const item = window.currentCategory.items[window.currentSelected];
+                if (item.category === categoryIdx) {
+                    state.correctAnswers++;
+                    const categoryDiv = document.querySelector(`[data-category="${categoryIdx}"]`);
+                    const itemDiv = document.querySelector(`.sort-item[data-item="${window.currentSelected}"]`);
+                    itemDiv.style.display = 'none';
+                    categoryDiv.innerHTML += `<div class="category-item">${item.emoji}</div>`;
+
+                    const remaining = document.querySelectorAll('.sort-item:not([style*="display: none"])').length;
+                    if (remaining === 0) {
+                        speak('Výborně!');
+                        setTimeout(() => {
+                            current++;
+                            state.exerciseProgress = current;
+                            updateProgress();
+                            showCategory();
+                        }, 600);
+                    }
+                } else {
+                    speak('Zkus to znovu');
+                }
+                window.currentSelected = null;
+            };
+
+            showCategory();
+        }
+
+        // ==================== MENU INITIALIZATION ====================
+        function initMenu() {
+            const exercises = [
+                { id: 'rozcvicka', name: 'Pusy - Warm-up', emoji: '😋' },
+                { id: 'jazyk', name: 'Jazýček Exercises', emoji: '👅' },
+                { id: 'foukani', name: 'Blowing Challenge', emoji: '🎂' },
+                { id: 'zvuky', name: 'Animal Sounds', emoji: '🦁' },
+                { id: 'hlaska_start', name: 'Starting Sounds', emoji: '🔤' },
+                { id: 'obrazky_slova', name: 'Pictures & Words', emoji: '🖼️' },
+                { id: 'poslouchej', name: 'Listen & Choose', emoji: '👂' },
+                { id: 'doplneni', name: 'Fill the Letter', emoji: '✏️' },
+                { id: 'pozice', name: 'Sound Position', emoji: '📍' },
+                { id: 'slova', name: 'Word Builder', emoji: '🧩' },
+                { id: 'ricanky', name: 'Tongue Twisters', emoji: '🌪️' },
+                { id: 'slabiky', name: 'Syllables', emoji: '👏' },
+                { id: 'rymuje', name: 'Rhyming', emoji: '🎵' },
+                { id: 'rozdil', name: 'Spot Odd One', emoji: '🔍' },
+                { id: 'kategorie', name: 'Categories', emoji: '📂' }
+            ];
+
+            const grid = document.getElementById('menuGrid');
+            exercises.forEach(ex => {
+                const card = document.createElement('div');
+                card.className = 'menu-card';
+                card.innerHTML = `<div class="menu-icon">${ex.emoji}</div><div class="menu-text">${ex.name}</div>`;
+                card.onclick = () => startExercise(ex.id);
+                grid.appendChild(card);
+            });
+        }
+
+        // ==================== INIT ====================
+        document.addEventListener('DOMContentLoaded', () => {
+            renderEggs();
+            renderDinos();
+            initMenu();
+        });
+    </script>
 </body>
 </html>

@@ -1428,13 +1428,45 @@
         };
 
         // ==================== TEXT-TO-SPEECH ====================
+        let ttsReady = false;
+        let ttsVoice = null;
+        let ttsUnlocked = false;
+
+        function initTTS() {
+            if (!('speechSynthesis' in window)) return;
+            function loadVoices() {
+                const voices = speechSynthesis.getVoices();
+                if (voices.length === 0) return;
+                ttsVoice = voices.find(v => v.lang === 'cs-CZ')
+                    || voices.find(v => v.lang.startsWith('cs'))
+                    || null;
+                ttsReady = true;
+            }
+            speechSynthesis.onvoiceschanged = loadVoices;
+            loadVoices();
+        }
+
+        // iOS/Safari requires user gesture to unlock audio
+        function unlockTTS() {
+            if (ttsUnlocked) return;
+            const u = new SpeechSynthesisUtterance('');
+            u.volume = 0;
+            speechSynthesis.speak(u);
+            ttsUnlocked = true;
+        }
+
         function speak(text, rate = 0.85) {
             if (!('speechSynthesis' in window)) return;
             speechSynthesis.cancel();
             const u = new SpeechSynthesisUtterance(text);
             u.lang = 'cs-CZ';
+            if (ttsVoice) u.voice = ttsVoice;
             u.rate = rate;
             u.pitch = 1.1;
+            // Chrome bug: long pause kills TTS, keep it alive
+            let keepAlive = setInterval(() => { speechSynthesis.pause(); speechSynthesis.resume(); }, 5000);
+            u.onend = () => clearInterval(keepAlive);
+            u.onerror = () => clearInterval(keepAlive);
             speechSynthesis.speak(u);
         }
 
@@ -2582,9 +2614,18 @@
 
         // ==================== INIT ====================
         document.addEventListener('DOMContentLoaded', () => {
+            initTTS();
             renderEggs();
             renderDinos();
             initMenu();
+            // Unlock TTS on first user interaction (required on iOS/tablets)
+            const unlockHandler = () => {
+                unlockTTS();
+                document.removeEventListener('touchstart', unlockHandler);
+                document.removeEventListener('click', unlockHandler);
+            };
+            document.addEventListener('touchstart', unlockHandler, { once: true });
+            document.addEventListener('click', unlockHandler, { once: true });
         });
     </script>
 </body>

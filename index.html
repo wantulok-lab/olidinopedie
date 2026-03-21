@@ -115,9 +115,36 @@
         }
 
         @keyframes eggWobble {
-            0%, 100% { transform: rotate(0deg); }
-            25% { transform: rotate(-3deg); }
-            75% { transform: rotate(3deg); }
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-4deg) scale(1.05); }
+            50% { transform: rotate(0deg) scale(1); }
+            75% { transform: rotate(4deg) scale(1.05); }
+        }
+
+        @keyframes eggCrack {
+            0% { transform: scaleY(1) scaleX(1); }
+            50% { transform: scaleY(1.1) scaleX(0.95); }
+            100% { transform: scaleY(0.3) scaleX(1.15); }
+        }
+
+        @keyframes dinoAppear {
+            0% { transform: scale(0) translateY(20px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes dinoBounce {
+            0%, 100% { transform: translateY(0); }
+            25% { transform: translateY(-20px); }
+            50% { transform: translateY(0); }
+            75% { transform: translateY(-10px); }
+        }
+
+        @keyframes floatingBubble {
+            0% { transform: translateY(100vh) translateX(0) scale(0); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100vh) translateX(var(--bubble-offset)) scale(1); opacity: 0; }
         }
 
         .splash-content {
@@ -168,24 +195,24 @@
         }
 
         .onboarding-title {
-            font-size: 2.2em;
+            font-size: 1.6em;
             font-weight: 800;
             color: white;
             text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
-            margin-bottom: 30px;
+            margin-bottom: 16px;
             text-align: center;
         }
 
         .onboarding-input {
             width: 100%;
-            padding: 20px;
-            font-size: 1.3em;
+            padding: 14px;
+            font-size: 1.2em;
             border: 3px solid white;
-            border-radius: 20px;
+            border-radius: 16px;
             text-align: center;
             background: rgba(255, 255, 255, 0.9);
             color: var(--text-dark);
-            margin-bottom: 30px;
+            margin-bottom: 20px;
             font-weight: 600;
         }
 
@@ -195,16 +222,11 @@
 
         .avatar-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
             width: 100%;
-            margin-bottom: 30px;
-        }
-
-        @media (min-width: 600px) {
-            .avatar-grid {
-                grid-template-columns: repeat(3, 1fr);
-            }
+            max-width: 420px;
+            margin-bottom: 20px;
         }
 
         .avatar-card {
@@ -212,13 +234,13 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 25px;
+            padding: 12px 8px;
             background: rgba(255, 255, 255, 0.9);
-            border: 4px solid transparent;
-            border-radius: 20px;
+            border: 3px solid transparent;
+            border-radius: 16px;
             cursor: pointer;
             transition: all 0.2s;
-            min-height: 140px;
+            min-height: 0;
         }
 
         .avatar-card:active {
@@ -232,26 +254,26 @@
         }
 
         .avatar-emoji {
-            font-size: 80px;
-            margin-bottom: 10px;
+            font-size: 48px;
+            margin-bottom: 6px;
         }
 
         .avatar-name {
-            font-size: 1.1em;
+            font-size: 0.95em;
             font-weight: 700;
             color: var(--text-dark);
             text-align: center;
         }
 
         .avatar-text {
-            font-size: 0.85em;
+            font-size: 0.75em;
             color: #888;
-            margin-top: 5px;
+            margin-top: 2px;
         }
 
         .onboarding-btn {
-            padding: 18px 40px;
-            font-size: 1.3em;
+            padding: 14px 32px;
+            font-size: 1.15em;
             background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
             color: white;
             border: none;
@@ -265,6 +287,133 @@
         .onboarding-btn:active {
             transform: scale(0.96);
         }
+
+        /* ==================== GLASS-MORPHISM CARDS ==================== */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
+        }
+
+        /* ==================== BUTTON ENHANCEMENTS ==================== */
+        button {
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+        }
+
+        .btn, .onboarding-btn, .btn-celebrate, .skip-btn, .letter-btn, .back-btn {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn:active, .onboarding-btn:active, .btn-celebrate:active, .skip-btn:active, .letter-btn:active {
+            transform: scale(0.95);
+            filter: brightness(0.9);
+        }
+
+        .btn:hover, .onboarding-btn:hover, .btn-celebrate:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        
+        /* Touch target sizing - minimum 48x48px */
+        .btn, .onboarding-btn, .btn-celebrate, .skip-btn, .letter-btn, .back-btn,
+        .avatar-card, .adventure-node {
+            min-height: 48px;
+            min-width: 48px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* ==================== ANIMATION EFFECTS ==================== */
+        @keyframes correctPulse {
+            0% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0.7); }
+            70% { box-shadow: 0 0 0 15px rgba(0, 200, 83, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(0, 200, 83, 0); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-8px); }
+            75% { transform: translateX(8px); }
+        }
+
+        @keyframes wrongTint {
+            0% { filter: hue-rotate(0deg) brightness(1); }
+            50% { filter: hue-rotate(-10deg) brightness(1.05); }
+            100% { filter: hue-rotate(0deg) brightness(1); }
+        }
+
+        @keyframes emojiBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--emoji-x), var(--emoji-y)) scale(0); opacity: 0; }
+        }
+
+        @keyframes buttonBounce {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        @keyframes confetti {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(360deg); opacity: 0; }
+        }
+
+        @keyframes starBounce {
+            0% { transform: scale(0) translateY(-20px); opacity: 0; }
+            50% { opacity: 1; }
+            100% { transform: scale(1) translateY(0); opacity: 1; }
+        }
+
+        @keyframes avatarJump {
+            0%, 100% { transform: translateY(0); }
+            25% { transform: translateY(-30px); }
+            50% { transform: translateY(-50px); }
+            75% { transform: translateY(-20px); }
+        }
+
+        .glow-effect {
+            box-shadow: 0 0 30px rgba(108, 99, 255, 0.5);
+        }
+
+        /* ==================== EXERCISE CONTENT POLISH ==================== */
+        .exercise-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .exercise-header-accent {
+            border-bottom: 4px solid var(--primary);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
+            position: relative;
+        }
+
+        /* ==================== GRADIENT TEXT ==================== */
+        .gradient-text {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        /* ==================== NODE GLOW FOR ADVENTURE MAP ==================== */
+        .adventure-node.unlocked {
+            filter: drop-shadow(0 0 12px rgba(108, 99, 255, 0.6));
+        }
+
+        .adventure-node.locked {
+            filter: drop-shadow(0 0 4px rgba(0, 0, 0, 0.2));
+        }
+
 
         /* ==================== HOME SCREEN - ADVENTURE MAP ==================== */
         .home-header {
@@ -507,8 +656,9 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 12px 16px;
             overflow-y: auto;
+            gap: 4px;
         }
 
         /* ==================== CELEBRATION SCREEN ==================== */
@@ -618,28 +768,28 @@
 
         /* ==================== COMMON EXERCISE STYLES ==================== */
         .instruction-text {
-            font-size: 1.4em;
+            font-size: 1.3em;
             color: white;
             text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
             text-align: center;
-            margin: 15px 0;
+            margin: 8px 0;
             font-weight: 600;
         }
 
         .word-display {
-            font-size: 1.8em;
+            font-size: 1.6em;
             font-weight: 800;
             color: white;
             text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.2);
-            margin: 20px 0;
+            margin: 10px 0;
         }
 
         .button-group {
             display: flex;
             flex-wrap: wrap;
-            gap: 12px;
+            gap: 10px;
             justify-content: center;
-            margin: 20px 0;
+            margin: 10px 0;
         }
 
         .btn {
@@ -860,16 +1010,16 @@
         /* ==================== TWISTER/TONGUE TWISTER ==================== */
         .twister-text {
             background: rgba(255, 255, 255, 0.9);
-            padding: 25px;
-            border-radius: 20px;
-            font-size: 1.5em;
+            padding: 16px 20px;
+            border-radius: 16px;
+            font-size: 1.3em;
             text-align: center;
-            line-height: 1.8;
+            line-height: 1.6;
             max-width: 500px;
             color: var(--text-dark);
             font-weight: 600;
             box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-            margin: 20px 0;
+            margin: 10px 0;
         }
 
         .twister-text .highlight {
@@ -921,14 +1071,300 @@
                 font-size: 1.1em;
             }
         }
+    
+        #exerciseContent {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            gap: 20px;
+        }
+
+        .exercise-item {
+            width: 100%;
+            max-width: 600px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 20px;
+            padding: 24px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+    
+        .btn {
+            min-height: 48px;
+            min-width: 48px;
+            padding: 14px 24px;
+            font-size: 1.05em;
+            border: none;
+            border-radius: 16px;
+            cursor: pointer;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-option {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .btn-option:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 16px rgba(108, 99, 255, 0.3);
+        }
+
+        .skip-btn {
+            min-height: 44px;
+            min-width: 100px;
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.6);
+            color: var(--text-dark);
+            font-weight: 600;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 16px;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        .letter-btn {
+            min-height: 48px;
+            min-width: 48px;
+            width: 48px;
+            height: 48px;
+            margin: 8px;
+            background: linear-gradient(135deg, var(--accent) 0%, #1ABC9C 100%);
+            color: white;
+            font-weight: 700;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(78, 205, 196, 0.3);
+        }
+
+        .back-btn {
+            min-height: 48px;
+            min-width: 48px;
+            width: 48px;
+            height: 48px;
+            font-size: 28px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn-celebrate {
+            min-height: 48px;
+            min-width: 120px;
+        }
+
+    
+        /* Touch optimization */
+        input, textarea, button, a {
+            -webkit-tap-highlight-color: transparent;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+
+        /* ==================== COLLECTION SCREEN ==================== */
+        .collection-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(-45deg, #6C63FF 0%, #4ECDC4 25%, #667eea 50%, #764ba2 75%);
+            background-size: 400% 400%;
+            animation: gradientShift 15s ease infinite;
+            z-index: 500;
+            flex-direction: column;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .collection-overlay.active { display: flex; }
+        .collection-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; margin-bottom: 16px;
+        }
+        .collection-title { font-size: 1.5em; font-weight: 800; color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.2); }
+        .collection-counter { font-size: 1em; color: rgba(255,255,255,0.8); font-weight: 700; }
+        .collection-close {
+            width: 44px; height: 44px; border-radius: 50%; border: 2px solid white;
+            background: rgba(255,255,255,0.2); color: white; font-size: 1.4em;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .collection-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+            max-width: 500px; margin: 0 auto; width: 100%;
+        }
+        @media (min-width: 600px) { .collection-grid { grid-template-columns: repeat(3, 1fr); } }
+        .reward-card {
+            background: rgba(255,255,255,0.9); border-radius: 16px; padding: 16px;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            transition: all 0.3s; position: relative;
+        }
+        .reward-card.locked { opacity: 0.5; filter: grayscale(0.6); }
+        .reward-card.collected { animation: rewardPulse 3s ease-in-out infinite; }
+        @keyframes rewardPulse {
+            0%, 100% { box-shadow: 0 4px 12px rgba(0,0,0,0.1); }
+            50% { box-shadow: 0 4px 20px rgba(108,99,255,0.3); }
+        }
+        .reward-emoji { font-size: 48px; }
+        .reward-name { font-size: 0.9em; font-weight: 700; color: var(--text-dark); }
+        .reward-cost { font-size: 0.8em; color: #888; font-weight: 600; }
+        .reward-lock { font-size: 24px; position: absolute; top: 8px; right: 8px; }
+        .reward-new {
+            background: linear-gradient(135deg, var(--warning) 0%, #FFC107 100%);
+            color: var(--text-dark); padding: 12px 20px; border-radius: 16px;
+            font-weight: 700; font-size: 1.2em; text-align: center;
+            margin: 16px auto; max-width: 300px;
+            animation: buttonBounce 1s ease-in-out infinite;
+        }
+        .header-collection-btn {
+            cursor: pointer; font-size: 24px; padding: 4px;
+            transition: transform 0.2s;
+        }
+        .header-collection-btn:active { transform: scale(0.9); }
+
+        /* ==================== PARENT DASHBOARD ==================== */
+        .parent-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: #f5f5f5;
+            z-index: 600;
+            flex-direction: column;
+            overflow-y: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            color: #333;
+        }
+        .parent-overlay.active { display: flex; }
+        .parent-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 16px 20px; background: white;
+            border-bottom: 1px solid #e0e0e0; position: sticky; top: 0; z-index: 10;
+        }
+        .parent-header h2 { font-size: 1.3em; font-weight: 700; margin: 0; }
+        .parent-close {
+            width: 40px; height: 40px; border-radius: 50%; border: 1px solid #ddd;
+            background: white; color: #666; font-size: 1.2em;
+            cursor: pointer; display: flex; align-items: center; justify-content: center;
+        }
+        .parent-content { padding: 20px; max-width: 600px; margin: 0 auto; width: 100%; }
+        .parent-section {
+            background: white; border-radius: 12px; padding: 20px;
+            margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        }
+        .parent-section h3 {
+            font-size: 1.1em; font-weight: 700; margin: 0 0 12px 0;
+            color: #555; border-bottom: 1px solid #eee; padding-bottom: 8px;
+        }
+        .stat-grid {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px;
+        }
+        .stat-card {
+            background: #f8f9fa; border-radius: 10px; padding: 14px;
+            text-align: center;
+        }
+        .stat-value { font-size: 1.8em; font-weight: 800; color: var(--primary); }
+        .stat-label { font-size: 0.85em; color: #888; margin-top: 4px; }
+        .exercise-list-item {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 10px 0; border-bottom: 1px solid #f0f0f0;
+        }
+        .exercise-list-item:last-child { border-bottom: none; }
+        .exercise-list-name { font-weight: 600; font-size: 0.95em; }
+        .exercise-list-stars { font-size: 0.9em; }
+        .exercise-list-score { font-size: 0.85em; color: #888; }
+        .recommend-item {
+            background: #fff3cd; border-radius: 8px; padding: 10px 14px;
+            margin-bottom: 8px; font-size: 0.95em; color: #856404;
+        }
+        .parent-btn {
+            padding: 12px 24px; border-radius: 10px; border: 1px solid #ddd;
+            background: white; color: #333; font-size: 0.95em; font-weight: 600;
+            cursor: pointer; margin: 6px 0; width: 100%; text-align: left;
+        }
+        .parent-btn:hover { background: #f5f5f5; }
+        .parent-btn.danger { color: #dc3545; border-color: #dc3545; }
+        .parent-btn.danger:hover { background: #fff5f5; }
+
+        /* PIN Overlay */
+        .pin-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            z-index: 590;
+            align-items: center; justify-content: center;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+        .pin-overlay.active { display: flex; }
+        .pin-box {
+            background: white; border-radius: 20px; padding: 30px;
+            width: 90%; max-width: 320px; text-align: center;
+        }
+        .pin-title { font-size: 1.2em; font-weight: 700; margin-bottom: 16px; color: #333; }
+        .pin-display {
+            font-size: 2em; letter-spacing: 12px; margin: 16px 0;
+            font-weight: 700; color: var(--primary); min-height: 48px;
+        }
+        .pin-error { color: #dc3545; font-size: 0.9em; margin: 8px 0; min-height: 24px; }
+        .pin-pad {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+            max-width: 240px; margin: 16px auto 0;
+        }
+        .pin-btn {
+            width: 60px; height: 60px; border-radius: 50%;
+            border: 1px solid #ddd; background: #f8f9fa;
+            font-size: 1.4em; font-weight: 600; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            margin: 0 auto; transition: all 0.15s;
+        }
+        .pin-btn:active { background: #e9ecef; transform: scale(0.95); }
+        .pin-btn.action { background: var(--primary); color: white; border: none; font-size: 1em; }
+        .pin-cancel { margin-top: 16px; color: #888; cursor: pointer; font-size: 0.95em; }
+        @keyframes pinShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        .header-settings-btn {
+            cursor: pointer; font-size: 20px; padding: 4px;
+            opacity: 0.8; transition: opacity 0.2s;
+        }
+        .header-settings-btn:active { opacity: 1; }
+
+        /* New reward notice on celebration */
+        .new-reward-notice {
+            background: linear-gradient(135deg, #FFD740 0%, #FFC107 100%);
+            color: var(--text-dark); padding: 16px 24px; border-radius: 16px;
+            font-weight: 700; margin: 12px 0; text-align: center;
+            font-size: 1.1em; display: none;
+        }
+        .new-reward-notice .reward-big-emoji {
+            font-size: 60px; display: block; margin: 8px 0;
+            animation: buttonBounce 0.8s ease-in-out;
+        }
     </style>
 </head>
 <body>
     <div id="splashScreen">
         <div class="splash-egg">🥚</div>
         <div class="splash-content">
-            <h1 class="splash-title">Logopédie</h1>
-            <p class="splash-subtitle">Cvičení na řeč</p>
+            <h1 class="splash-title">Olidinopédie</h1>
+            <p class="splash-subtitle">Cvičení na řeč pro malé dobrodruhy</p>
         </div>
     </div>
 
@@ -948,7 +1384,7 @@
         </div>
 
         <!-- HOME SCREEN - ADVENTURE MAP -->
-        <div class="screen active" id="homeScreen">
+        <div class="screen" id="homeScreen">
             <div class="home-header">
                 <div class="header-left">
                     <div class="header-avatar" id="headerAvatar">🦕</div>
@@ -959,8 +1395,10 @@
                     <span id="streakCounter">1 den</span>
                 </div>
                 <div class="header-right">
+                    <span class="header-collection-btn" onclick="openCollection()">🎒</span>
                     <span>⭐</span>
                     <span id="starCounter">0</span>
+                    <span class="header-settings-btn" onclick="openPinEntry()">⚙️</span>
                 </div>
             </div>
             <div class="adventure-container">
@@ -989,10 +1427,15 @@
             <div class="celebration-screen">
                 <div class="stars-display" id="starsDisplay"></div>
                 <div class="celebrate-avatar" id="celebrateAvatar">🦕</div>
-                <div class="celebrate-message" id="celebrateMessage">Skvělá práce!</div>
+                <div class="celebrate-message gradient-text" id="celebrateMessage">Skvělá práce!</div>
                 <div class="celebrate-score" id="celebrateScore">8/10 správně</div>
                 <div class="unlock-notice" id="unlockNotice" style="display:none;">
                     <span>🔓</span> <span id="unlockText">Odemkl jsi nové cvičení!</span>
+                </div>
+                <div class="new-reward-notice" id="newRewardNotice">
+                    <div>Nový kamarád! 🎉</div>
+                    <span class="reward-big-emoji" id="newRewardEmoji"></span>
+                    <div id="newRewardName"></div>
                 </div>
                 <div>
                     <button class="btn-celebrate" onclick="nextExercise()">Další cvičení →</button>
@@ -1000,6 +1443,38 @@
                 </div>
             </div>
         </div>
+    </div>
+
+    <!-- COLLECTION OVERLAY -->
+    <div class="collection-overlay" id="collectionOverlay">
+        <div class="collection-header">
+            <div>
+                <div class="collection-title">🎒 Moje sbírka</div>
+                <div class="collection-counter" id="collectionCounter">0/10 sbíráno</div>
+            </div>
+            <button class="collection-close" onclick="closeCollection()">✕</button>
+        </div>
+        <div class="collection-grid" id="collectionGrid"></div>
+    </div>
+
+    <!-- PIN OVERLAY -->
+    <div class="pin-overlay" id="pinOverlay">
+        <div class="pin-box">
+            <div class="pin-title">🔒 Rodičovský přístup</div>
+            <div class="pin-display" id="pinDisplay"></div>
+            <div class="pin-error" id="pinError"></div>
+            <div class="pin-pad" id="pinPad"></div>
+            <div class="pin-cancel" onclick="closePinEntry()">Zrušit</div>
+        </div>
+    </div>
+
+    <!-- PARENT DASHBOARD -->
+    <div class="parent-overlay" id="parentOverlay">
+        <div class="parent-header">
+            <h2>📊 Rodičovský panel</h2>
+            <button class="parent-close" onclick="closeParent()">✕</button>
+        </div>
+        <div class="parent-content" id="parentContent"></div>
     </div>
 
     <script>
@@ -1014,9 +1489,305 @@
             completedExercises: {},
             totalStars: 0,
             streak: 1,
-            eggs: 0,
-            dinosaurs: []
+            collectedRewards: [],
+            lastPlayDate: null
         };
+
+        // ==================== REWARDS ====================
+        const REWARDS = [
+            { id: 'unicorn', emoji: '🦄', name: 'Jednorožec', cost: 3 },
+            { id: 'panda', emoji: '🐼', name: 'Panda', cost: 5 },
+            { id: 'butterfly', emoji: '🦋', name: 'Motýlek', cost: 8 },
+            { id: 'dolphin', emoji: '🐬', name: 'Delfín', cost: 11 },
+            { id: 'parrot', emoji: '🦜', name: 'Papoušek', cost: 15 },
+            { id: 'penguin', emoji: '🐧', name: 'Tučňák', cost: 19 },
+            { id: 'fox', emoji: '🦊', name: 'Lištička', cost: 24 },
+            { id: 'koala', emoji: '🐨', name: 'Koala', cost: 29 },
+            { id: 'flamingo', emoji: '🦩', name: 'Plameňák', cost: 35 },
+            { id: 'octopus', emoji: '🐙', name: 'Chobotnice', cost: 42 }
+        ];
+
+        // ==================== PERSISTENCE ====================
+        function saveState() {
+            try {
+                const data = {
+                    childName: state.childName,
+                    avatar: state.avatar,
+                    completedExercises: state.completedExercises,
+                    totalStars: state.totalStars,
+                    streak: state.streak,
+                    collectedRewards: state.collectedRewards,
+                    lastPlayDate: state.lastPlayDate
+                };
+                localStorage.setItem('olidinopedie_state', JSON.stringify(data));
+            } catch (e) { /* silently fail */ }
+        }
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem('olidinopedie_state');
+                if (!raw) return false;
+                const data = JSON.parse(raw);
+                if (!data.childName) return false;
+
+                state.childName = data.childName;
+                state.avatar = data.avatar || { emoji: '🦕', name: 'Dino', text: 'Jsem Dino!' };
+                state.completedExercises = data.completedExercises || {};
+                state.totalStars = data.totalStars || 0;
+                state.collectedRewards = data.collectedRewards || [];
+                state.streak = data.streak || 1;
+                state.lastPlayDate = data.lastPlayDate || null;
+
+                // Streak logic
+                const today = new Date().toISOString().split('T')[0];
+                if (state.lastPlayDate) {
+                    const lastDate = new Date(state.lastPlayDate);
+                    const todayDate = new Date(today);
+                    const diffDays = Math.floor((todayDate - lastDate) / (1000 * 60 * 60 * 24));
+                    if (diffDays === 1) {
+                        state.streak++;
+                    } else if (diffDays > 1) {
+                        state.streak = 1;
+                    }
+                    // diffDays === 0 means same day, keep streak
+                }
+                state.lastPlayDate = today;
+                saveState();
+                return true;
+            } catch (e) { return false; }
+        }
+
+        function checkNewRewards() {
+            const newlyUnlocked = [];
+            REWARDS.forEach(r => {
+                if (state.totalStars >= r.cost && !state.collectedRewards.includes(r.id)) {
+                    state.collectedRewards.push(r.id);
+                    newlyUnlocked.push(r);
+                }
+            });
+            saveState();
+            return newlyUnlocked;
+        }
+
+        // ==================== COLLECTION SCREEN ====================
+        function openCollection() {
+            playSound('click');
+            renderCollection();
+            document.getElementById('collectionOverlay').classList.add('active');
+        }
+
+        function closeCollection() {
+            playSound('click');
+            document.getElementById('collectionOverlay').classList.remove('active');
+        }
+
+        function renderCollection() {
+            const grid = document.getElementById('collectionGrid');
+            const collected = state.collectedRewards.length;
+            document.getElementById('collectionCounter').textContent = collected + '/' + REWARDS.length + ' sbíráno';
+
+            grid.innerHTML = REWARDS.map(r => {
+                const isCollected = state.collectedRewards.includes(r.id);
+                return `
+                    <div class="reward-card ${isCollected ? 'collected' : 'locked'}">
+                        ${!isCollected ? '<div class="reward-lock">🔒</div>' : ''}
+                        <div class="reward-emoji">${r.emoji}</div>
+                        <div class="reward-name">${isCollected ? r.name : '???'}</div>
+                        <div class="reward-cost">⭐ ${r.cost}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== PIN / PARENT DASHBOARD ====================
+        let pinBuffer = '';
+        const DEFAULT_PIN = '1234';
+
+        function getPin() {
+            try { return localStorage.getItem('olidinopedie_pin') || DEFAULT_PIN; }
+            catch(e) { return DEFAULT_PIN; }
+        }
+
+        function setPin(newPin) {
+            try { localStorage.setItem('olidinopedie_pin', newPin); }
+            catch(e) {}
+        }
+
+        function openPinEntry() {
+            playSound('click');
+            pinBuffer = '';
+            document.getElementById('pinDisplay').textContent = '';
+            document.getElementById('pinError').textContent = '';
+            renderPinPad();
+            document.getElementById('pinOverlay').classList.add('active');
+        }
+
+        function closePinEntry() {
+            document.getElementById('pinOverlay').classList.remove('active');
+            pinBuffer = '';
+        }
+
+        function renderPinPad() {
+            const pad = document.getElementById('pinPad');
+            let html = '';
+            for (let i = 1; i <= 9; i++) {
+                html += `<button class="pin-btn" onclick="pinDigit('${i}')">${i}</button>`;
+            }
+            html += `<button class="pin-btn action" onclick="pinClear()">⌫</button>`;
+            html += `<button class="pin-btn" onclick="pinDigit('0')">0</button>`;
+            html += `<button class="pin-btn action" onclick="pinConfirm()">✓</button>`;
+            pad.innerHTML = html;
+        }
+
+        function pinDigit(d) {
+            if (pinBuffer.length >= 4) return;
+            pinBuffer += d;
+            document.getElementById('pinDisplay').textContent = '●'.repeat(pinBuffer.length);
+            document.getElementById('pinError').textContent = '';
+        }
+
+        function pinClear() {
+            pinBuffer = pinBuffer.slice(0, -1);
+            document.getElementById('pinDisplay').textContent = '●'.repeat(pinBuffer.length);
+        }
+
+        function pinConfirm() {
+            if (pinBuffer === getPin()) {
+                closePinEntry();
+                openParent();
+            } else {
+                document.getElementById('pinError').textContent = 'Špatný kód';
+                const box = document.querySelector('.pin-box');
+                box.style.animation = 'pinShake 0.4s ease-in-out';
+                setTimeout(() => { box.style.animation = ''; }, 400);
+                pinBuffer = '';
+                document.getElementById('pinDisplay').textContent = '';
+            }
+        }
+
+        function openParent() {
+            renderParentDashboard();
+            document.getElementById('parentOverlay').classList.add('active');
+        }
+
+        function closeParent() {
+            document.getElementById('parentOverlay').classList.remove('active');
+        }
+
+        function renderParentDashboard() {
+            const content = document.getElementById('parentContent');
+            const completedCount = Object.keys(state.completedExercises).length;
+            const totalExercises = EXERCISES.length;
+
+            // Calculate average score
+            let totalScore = 0;
+            let totalPossible = 0;
+            Object.values(state.completedExercises).forEach(ex => {
+                totalScore += ex.bestScore || 0;
+                totalPossible += 10; // default items per exercise
+            });
+            const avgPct = totalPossible > 0 ? Math.round((totalScore / totalPossible) * 100) : 0;
+
+            let html = `
+                <div class="parent-section">
+                    <h3>Přehled</h3>
+                    <div class="stat-grid">
+                        <div class="stat-card">
+                            <div class="stat-value">${state.totalStars}</div>
+                            <div class="stat-label">Hvězdiček celkem</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${completedCount}/${totalExercises}</div>
+                            <div class="stat-label">Cvičení hotovo</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${avgPct}%</div>
+                            <div class="stat-label">Průměrná úspěšnost</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value">${state.streak}</div>
+                            <div class="stat-label">Dní v řadě</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="parent-section">
+                    <h3>Jednotlivá cvičení</h3>`;
+
+            EXERCISES.forEach(ex => {
+                const data = state.completedExercises[ex.id];
+                const stars = data ? '⭐'.repeat(data.stars) + '☆'.repeat(3 - data.stars) : '☆☆☆';
+                const score = data ? data.bestScore + '/10' : '—';
+                const color = data ? (data.stars === 3 ? '#28a745' : data.stars === 2 ? '#ffc107' : '#dc3545') : '#ccc';
+                html += `
+                    <div class="exercise-list-item">
+                        <div>
+                            <div class="exercise-list-name" style="color: ${color};">${ex.emoji} ${ex.name}</div>
+                            <div class="exercise-list-score">Skóre: ${score}</div>
+                        </div>
+                        <div class="exercise-list-stars">${stars}</div>
+                    </div>`;
+            });
+
+            html += `</div>`;
+
+            // Recommendations
+            const weak = [];
+            EXERCISES.forEach(ex => {
+                const data = state.completedExercises[ex.id];
+                if (data && data.bestScore < 6) {
+                    weak.push(ex);
+                } else if (!data) {
+                    weak.push(ex);
+                }
+            });
+
+            if (weak.length > 0) {
+                html += `<div class="parent-section"><h3>Doporučení</h3>`;
+                weak.slice(0, 5).forEach(ex => {
+                    const data = state.completedExercises[ex.id];
+                    const reason = data ? 'Nízká úspěšnost – doporučujeme procvičit' : 'Dosud nevyzkoušeno';
+                    html += `<div class="recommend-item">${ex.emoji} <strong>${ex.name}</strong> — ${reason}</div>`;
+                });
+                html += `</div>`;
+            }
+
+            // Settings
+            html += `
+                <div class="parent-section">
+                    <h3>Nastavení</h3>
+                    <button class="parent-btn" onclick="changePin()">🔑 Změnit PIN</button>
+                    <button class="parent-btn danger" onclick="confirmReset()">🗑️ Smazat veškerý pokrok</button>
+                    <div style="margin-top: 12px; font-size: 0.8em; color: #aaa;">Olidinopédie v1.3</div>
+                </div>`;
+
+            content.innerHTML = html;
+        }
+
+        function changePin() {
+            const newPin = prompt('Zadejte nový 4-místný PIN:');
+            if (newPin && /^\d{4}$/.test(newPin)) {
+                setPin(newPin);
+                alert('PIN byl změněn.');
+            } else if (newPin !== null) {
+                alert('PIN musí být přesně 4 číslice.');
+            }
+        }
+
+        function confirmReset() {
+            if (confirm('Opravdu chcete smazat veškerý pokrok? Tato akce je nevratná.')) {
+                localStorage.removeItem('olidinopedie_state');
+                state.childName = '';
+                state.avatar = { emoji: '🦕', name: 'Dino', text: 'Jsem Dino!' };
+                state.completedExercises = {};
+                state.totalStars = 0;
+                state.streak = 1;
+                state.collectedRewards = [];
+                state.lastPlayDate = null;
+                closeParent();
+                showScreen('onboardingScreen');
+            }
+        }
 
         const AVATAR_OPTIONS = [
             { emoji: '🦕', name: 'Dino', text: 'Jsem Dino!' },
@@ -1369,43 +2140,93 @@
 
         function playSound(type) {
             if (!audioCtx) return;
-            const osc = audioCtx.createOscillator();
-            const gain = audioCtx.createGain();
-            osc.connect(gain);
-            gain.connect(audioCtx.destination);
 
             switch(type) {
                 case 'correct':
-                    osc.frequency.value = 523;
-                    gain.gain.value = 0.15;
-                    osc.start();
-                    osc.frequency.setValueAtTime(659, audioCtx.currentTime + 0.1);
-                    osc.frequency.setValueAtTime(784, audioCtx.currentTime + 0.2);
-                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.4);
-                    osc.stop(audioCtx.currentTime + 0.4);
+                    // Cheerful ascending 3-note melody: C5→E5→G5
+                    playNote(523, 0.12, 0, 0.12);      // C5
+                    playNote(659, 0.12, 0.1, 0.12);    // E5
+                    playNote(784, 0.12, 0.2, 0.12);    // G5
+                    // Add sparkle layer (high frequency)
+                    playNote(1500, 0.06, 0.15, 0.25);
                     break;
+
                 case 'wrong':
+                    // Gentle low "bonk" with vibrato
+                    const osc = audioCtx.createOscillator();
+                    const gain = audioCtx.createGain();
+                    const lfo = audioCtx.createOscillator();
+                    const lfoGain = audioCtx.createGain();
+                    
+                    osc.type = 'sine';
                     osc.frequency.value = 200;
-                    osc.type = 'sawtooth';
-                    gain.gain.value = 0.1;
+                    lfo.frequency.value = 4;
+                    lfoGain.gain.value = 20;
+                    
+                    lfo.connect(lfoGain);
+                    lfoGain.connect(osc.frequency);
+                    osc.connect(gain);
+                    gain.connect(audioCtx.destination);
+                    
+                    gain.gain.value = 0.08;
                     osc.start();
+                    lfo.start();
                     gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.3);
                     osc.stop(audioCtx.currentTime + 0.3);
+                    lfo.stop(audioCtx.currentTime + 0.3);
                     break;
+
                 case 'celebrate':
-                    for (let i = 0; i < 5; i++) {
-                        const o = audioCtx.createOscillator();
-                        const g = audioCtx.createGain();
-                        o.connect(g);
-                        g.connect(audioCtx.destination);
-                        o.frequency.value = 400 + i * 100;
-                        g.gain.value = 0.08;
-                        o.start(audioCtx.currentTime + i * 0.1);
-                        g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + i * 0.1 + 0.3);
-                        o.stop(audioCtx.currentTime + i * 0.1 + 0.3);
-                    }
+                    // Full happy fanfare: ascending 5 notes with harmony
+                    const notes = [261.63, 329.63, 392, 523.25, 659.25]; // C4-G5
+                    notes.forEach((freq, i) => {
+                        playNote(freq, 0.1, i * 0.12, 0.3);
+                        playNote(freq * 1.5, 0.05, i * 0.12, 0.3); // Harmonic layer
+                    });
+                    // Bright "ding" at end
+                    playNote(1046.5, 0.08, 0.6, 0.2);
+                    break;
+
+                case 'click':
+                    // Very short, subtle click
+                    playNote(1200, 0.05, 0, 0.03);
+                    break;
+
+                case 'transition':
+                    // Soft whoosh with white noise
+                    playWhiteNoise(0.06, 0, 0.2);
                     break;
             }
+        }
+
+        function playNote(freq, volume, delay, duration) {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            gain.gain.value = volume;
+            osc.start(audioCtx.currentTime + delay);
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+            osc.stop(audioCtx.currentTime + delay + duration);
+        }
+
+        function playWhiteNoise(volume, delay, duration) {
+            const bufferSize = audioCtx.sampleRate * duration;
+            const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+            const data = buffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                data[i] = Math.random() * 2 - 1;
+            }
+            const source = audioCtx.createBufferSource();
+            source.buffer = buffer;
+            const gain = audioCtx.createGain();
+            source.connect(gain);
+            gain.connect(audioCtx.destination);
+            gain.gain.value = volume;
+            gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+            source.start(audioCtx.currentTime + delay);
         }
 
         // ==================== UTILITY FUNCTIONS ====================
@@ -1431,10 +2252,89 @@
             document.getElementById('progressText').textContent = state.correctAnswers + '/' + state.totalExerciseItems;
         }
 
+        function triggerCorrectAnimation(element) {
+            if (!element) return;
+            
+            // Green pulse glow
+            element.style.animation = 'correctPulse 0.6s ease-out';
+            
+            // Button bounce
+            element.style.animation = 'buttonBounce 0.4s ease-out';
+            
+            // Emoji burst from button
+            const emojis = ['⭐', '🎉', '✨', '💪'];
+            for (let i = 0; i < 3; i++) {
+                const emoji = document.createElement('div');
+                emoji.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                emoji.style.position = 'fixed';
+                emoji.style.fontSize = '24px';
+                emoji.style.pointerEvents = 'none';
+                emoji.style.zIndex = '1001';
+                
+                const rect = element.getBoundingClientRect();
+                emoji.style.left = rect.left + rect.width / 2 + 'px';
+                emoji.style.top = rect.top + rect.height / 2 + 'px';
+                
+                const angle = (Math.PI * 2 * i) / 3;
+                const distance = 80;
+                emoji.style.setProperty('--emoji-x', Math.cos(angle) * distance + 'px');
+                emoji.style.setProperty('--emoji-y', Math.sin(angle) * distance + 'px');
+                emoji.style.animation = 'emojiBurst 0.6s ease-out forwards';
+                
+                document.body.appendChild(emoji);
+                setTimeout(() => emoji.remove(), 600);
+            }
+        }
+
+        function triggerWrongAnimation(element) {
+            if (!element) return;
+            
+            // Gentle shake
+            element.style.animation = 'wrongShake 0.4s ease-in-out';
+            element.style.filter = 'hue-rotate(-8deg)';
+            
+            setTimeout(() => {
+                element.style.animation = '';
+                element.style.filter = '';
+            }, 400);
+        }
+
+        function triggerCelebrationAnimation() {
+            // Confetti rain
+            for (let i = 0; i < 30; i++) {
+                const confetto = document.createElement('div');
+                confetto.style.position = 'fixed';
+                confetto.style.width = '8px';
+                confetto.style.height = '8px';
+                confetto.style.left = Math.random() * 100 + '%';
+                confetto.style.top = '-10px';
+                confetto.style.pointerEvents = 'none';
+                confetto.style.zIndex = '999';
+                
+                const colors = ['#FF6B6B', '#4ECDC4', '#6C63FF', '#FFD740', '#FF9FF3'];
+                confetto.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetto.style.borderRadius = '2px';
+                confetto.style.animation = `confetti ${2 + Math.random() * 1}s ease-in forwards`;
+                confetto.style.animationDelay = Math.random() * 0.5 + 's';
+                
+                document.body.appendChild(confetto);
+                setTimeout(() => confetto.remove(), 3500);
+            }
+        }
+
+        function triggerAvatarJump(element) {
+            if (!element) return;
+            element.style.animation = 'avatarJump 0.8s ease-out';
+            setTimeout(() => {
+                element.style.animation = '';
+            }, 800);
+        }
+
         function onCorrect() { playSound('correct'); }
         function onWrong() { playSound('wrong'); }
 
         function showScreen(screenId) {
+            playSound('transition');
             document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
             document.getElementById(screenId).classList.add('active');
         }
@@ -1484,6 +2384,8 @@
                 speak('Prosím vyber si parťáka');
                 return;
             }
+            state.lastPlayDate = new Date().toISOString().split('T')[0];
+            saveState();
             renderHeader();
             renderAdventurePath();
             showScreen('homeScreen');
@@ -1494,7 +2396,7 @@
         function renderHeader() {
             document.getElementById('headerAvatar').textContent = state.avatar.emoji;
             document.getElementById('headerName').textContent = state.childName;
-            document.getElementById('streakCounter').textContent = state.streak + (state.streak === 1 ? ' den' : ' dny');
+            document.getElementById('streakCounter').textContent = state.streak + (state.streak === 1 ? ' den' : state.streak < 5 ? ' dny' : ' dní');
             document.getElementById('starCounter').textContent = state.totalStars;
             document.getElementById('backAvatar').textContent = state.avatar.emoji;
             document.getElementById('celebrateAvatar').textContent = state.avatar.emoji;
@@ -1512,9 +2414,10 @@
             let html = '';
 
             EXERCISES.forEach((ex, idx) => {
-                const isUnlocked = idx < 3 || state.completedExercises[ex.id];
                 const isCompleted = state.completedExercises[ex.id];
-                const isNextUnlock = !isCompleted && (idx === 3 || (idx > 0 && state.completedExercises[EXERCISES[idx-1].id]));
+                const prevCompleted = idx > 0 ? state.completedExercises[EXERCISES[idx-1].id] : true;
+                const isUnlocked = idx < 3 || isCompleted || prevCompleted;
+                const isNextUnlock = !isCompleted && isUnlocked;
 
                 const stats = isCompleted ? state.completedExercises[ex.id] : null;
                 const stars = stats ? '⭐'.repeat(stats.stars) : '';
@@ -1524,10 +2427,9 @@
 
                 html += `
                     <div class="path-node ${alignment}">
-                        <div class="node-circle"
+                        <div class="node-circle ${isUnlocked ? '' : 'locked'} ${isNextUnlock ? 'next-unlock' : ''}"
                              style="background: ${ex.color};"
-                             onclick="${isUnlocked ? `startExercise('${ex.id}')` : ''}"
-                             class="node-circle ${isUnlocked ? '' : 'locked'} ${isNextUnlock ? 'next-unlock' : ''}">
+                             onclick="${isUnlocked ? `startExercise('${ex.id}')` : ''}">
                             ${isUnlocked ? ex.emoji : '🔒'}
                         </div>
                         <div class="node-label">${ex.name}</div>
@@ -1548,6 +2450,7 @@
 
         // ==================== EXERCISE SCREEN ====================
         function startExercise(exName) {
+            playSound('click');
             state.currentExercise = exName;
             state.exerciseProgress = 0;
             state.correctAnswers = 0;
@@ -1605,8 +2508,25 @@
                 document.getElementById('unlockNotice').style.display = 'none';
             }
 
+            // Check for new rewards
+            state.lastPlayDate = new Date().toISOString().split('T')[0];
+            const newRewards = checkNewRewards();
+            const rewardNotice = document.getElementById('newRewardNotice');
+            if (newRewards.length > 0) {
+                const newest = newRewards[newRewards.length - 1];
+                document.getElementById('newRewardEmoji').textContent = newest.emoji;
+                document.getElementById('newRewardName').textContent = newest.name;
+                rewardNotice.style.display = 'block';
+            } else {
+                rewardNotice.style.display = 'none';
+            }
+
+            saveState();
+            renderHeader();
+
             showScreen('celebrationScreen');
             playSound('celebrate');
+            triggerCelebrationAnimation();
             speak(`${messages[stars - 1]} ${state.correctAnswers} správně!`);
         }
 
@@ -1615,14 +2535,14 @@
             state.totalExerciseItems = 8;
             let current = 0;
             const exercises = [
-                { text: 'Otevři pusu VELKOU!', emoji: '😮' },
-                { text: 'Usmívej se!', emoji: '😊' },
-                { text: 'Tvoje pusy jako ryba!', emoji: '🐟' },
-                { text: 'Jazýk nahoru!', emoji: '👅' },
-                { text: 'Jazýk dolů!', emoji: '👅' },
-                { text: 'Jazýk vlevo!', emoji: '👅' },
-                { text: 'Jazýk vpravo!', emoji: '👅' },
-                { text: 'Klikej jazykem!', emoji: '👅' }
+                { text: 'Otevři pusu dokořán!', emoji: '😮' },
+                { text: 'Usmívej se od ucha k uchu!', emoji: '😊' },
+                { text: 'Dělej pusinky jako rybička!', emoji: '🐟' },
+                { text: 'Jazyk nahoru ke špičce nosu!', emoji: '👃' },
+                { text: 'Jazyk dolů na bradu!', emoji: '👇' },
+                { text: 'Jazyk doleva!', emoji: '⬅️' },
+                { text: 'Jazyk doprava!', emoji: '➡️' },
+                { text: 'Mlaskej jazýčkem!', emoji: '👅' }
             ];
 
             function showNext() {
@@ -1633,9 +2553,9 @@
                 }
                 const ex = exercises[current];
                 document.getElementById('exerciseContent').innerHTML = `
-                    <div class="instruction-text" style="font-size: 2em;">${ex.text}</div>
-                    <div style="font-size: 120px; margin: 20px 0;">${ex.emoji}</div>
-                    <button class="btn btn-option" onclick="window.nextWarmUp()">Hotovo! ✓</button>
+                    <div class="instruction-text" style="font-size: 1.5em;">${ex.text}</div>
+                    <div style="font-size: 80px; margin: 10px 0;">${ex.emoji}</div>
+                    <button class="btn btn-option" style="padding: 16px 40px; font-size: 1.2em;" onclick="playSound('click'); window.nextWarmUp()">Hotovo! ✓</button>
                 `;
                 speak(ex.text, 0.9);
                 current++;
@@ -1651,16 +2571,16 @@
             state.totalExerciseItems = 10;
             let current = 0;
             const exercises = [
-                { text: 'Jazýk ke špičce nosu!', emoji: '👃' },
-                { text: 'Jazýk na bradu!', emoji: '👇' },
-                { text: 'Jazýk vlevo!', emoji: '⬅️' },
-                { text: 'Jazýk vpravo!', emoji: '➡️' },
-                { text: 'Jezdeckí skokani! (hup-hup-hup)', emoji: '🐴' },
-                { text: 'Tygr! (RRRR)', emoji: '🐯' },
-                { text: 'Jazýk obejdi kruh!', emoji: '⭕' },
-                { text: 'Jazýk velký! (AH!)', emoji: '😮' },
-                { text: 'Jazýk malý! (mmm)', emoji: '👅' },
-                { text: 'Políbení pro maminku!', emoji: '👩' }
+                { text: 'Olízni si horní ret dokola!', emoji: '👅' },
+                { text: 'Olízni si dolní ret dokola!', emoji: '👅' },
+                { text: 'Jazyk ven a zase schovat!', emoji: '😛' },
+                { text: 'Koníček cválá! (klop-klop-klop)', emoji: '🐴' },
+                { text: 'Zavrč jako tygr! (RRRR)', emoji: '🐯' },
+                { text: 'Objeď jazýčkem dokola celou pusu!', emoji: '⭕' },
+                { text: 'Otevři pusu dokořán a řekni ÁÁÁ!', emoji: '😮' },
+                { text: 'Zavři pusu a bzuč jako včelka! (bzzz)', emoji: '🐝' },
+                { text: 'Foukej jako vítr! (fúúú)', emoji: '💨' },
+                { text: 'Pošli pusinku mamince!', emoji: '😘' }
             ];
 
             function showNext() {
@@ -1671,9 +2591,9 @@
                 }
                 const ex = exercises[current];
                 document.getElementById('exerciseContent').innerHTML = `
-                    <div class="instruction-text" style="font-size: 1.6em;">${ex.text}</div>
-                    <div style="font-size: 100px; margin: 20px 0;">${ex.emoji}</div>
-                    <button class="btn btn-option" onclick="window.nextTongueEx()">Hotovo! ✓</button>
+                    <div class="instruction-text" style="font-size: 1.4em;">${ex.text}</div>
+                    <div style="font-size: 70px; margin: 10px 0;">${ex.emoji}</div>
+                    <button class="btn btn-option" style="padding: 16px 40px; font-size: 1.2em;" onclick="playSound('click'); window.nextTongueEx()">Hotovo! ✓</button>
                 `;
                 speak(ex.text, 0.9);
                 current++;
@@ -1711,12 +2631,12 @@
 
                 const animal = animals[idx];
                 document.getElementById('exerciseContent').innerHTML = `
-                    <div style="font-size: 100px; margin: 20px 0;">${animal.emoji}</div>
+                    <div style="font-size: 70px; margin: 10px 0;">${animal.emoji}</div>
                     <div class="instruction-text">${animal.name}</div>
                     <div class="word-display">"${animal.sound}"</div>
                     <div style="gap: 10px;">
-                        <button class="btn btn-option" onclick="speak('${animal.sound}')">Slyšet znovu 🔊</button>
-                        <button class="btn btn-option" style="background: linear-gradient(135deg, var(--success) 0%, #00E676 100%);" onclick="window.nextAnimal()">Řekl jsem to! 🎤</button>
+                        <button class="btn btn-option" onclick="playSound('click'); speak('${animal.sound}')">Slyšet znovu 🔊</button>
+                        <button class="btn btn-option" style="background: linear-gradient(135deg, var(--success) 0%, #00E676 100%);" onclick="playSound('click'); window.nextAnimal()">Řekl jsem to! 🎤</button>
                     </div>
                 `;
 
@@ -1767,9 +2687,9 @@
                     <div class="word-display">${word.text}</div>
                     <div class="instruction-text">Jakou hlásku slyšíš na začátku?</div>
                     <div class="button-group">
-                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="window.checkStartSound('${opt}', '${firstLetter}', ${i})">${opt}</button>`).join('')}
+                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="playSound('click'); window.checkStartSound('${opt}', '${firstLetter}', ${i})">${opt}</button>`).join('')}
                     </div>
-                    <button class="skip-btn" onclick="window.skipQuestion()">Přeskočit</button>
+                    <button class="skip-btn" onclick="playSound('click'); window.skipQuestion()">Přeskočit</button>
                 `;
 
                 speak(word.text);
@@ -1835,7 +2755,7 @@
                             </div>
                         `).join('')}
                     </div>
-                    <button class="skip-btn" onclick="window.skipPictureWord()">Přeskočit</button>
+                    <button class="skip-btn" onclick="playSound('click'); window.skipPictureWord()">Přeskočit</button>
                 `;
 
                 speak(`Ukaž mi ${word.text}`);
@@ -1892,10 +2812,10 @@
 
                 document.getElementById('exerciseContent').innerHTML = `
                     <div class="instruction-text">Které slovo slyšíš?</div>
-                    <button class="btn btn-option" style="margin-bottom: 20px; background: linear-gradient(135deg, var(--accent) 0%, #1ABC9C 100%); padding: 16px 32px; font-size: 1.2em;" onclick="speak('${word.text}')">🔊 Slyšet znovu</button>
+                    <button class="btn btn-option" style="margin-bottom: 20px; background: linear-gradient(135deg, var(--accent) 0%, #1ABC9C 100%); padding: 16px 32px; font-size: 1.2em;" onclick="playSound('click'); speak('${word.text}')">🔊 Slyšet znovu</button>
                     <div class="button-group" style="flex-direction: column; width: 100%; max-width: 300px;">
                         ${shuffled.map((opt, i) => `
-                            <button class="btn btn-option" style="width: 100%; margin: 6px 0;" onclick="window.checkListenChoose('${opt.text}', '${word.text}', ${i})">${opt.text}</button>
+                            <button class="btn btn-option" style="width: 100%; margin: 6px 0;" onclick="playSound('click'); window.checkListenChoose('${opt.text}', '${word.text}', ${i})">${opt.text}</button>
                         `).join('')}
                     </div>
                 `;
@@ -1956,10 +2876,10 @@
                 const shuffled = options.sort(() => Math.random() - 0.5);
 
                 document.getElementById('exerciseContent').innerHTML = `
-                    <div class="instruction-text">Která písmena chybí?</div>
+                    <div class="instruction-text">Které písmenko chybí?</div>
                     <div class="word-display">${display}</div>
                     <div class="button-group">
-                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="window.checkFillLetter('${opt}', '${word.text[missingIdx]}', ${i})">${opt}</button>`).join('')}
+                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="playSound('click'); window.checkFillLetter('${opt}', '${word.text[missingIdx]}', ${i})">${opt}</button>`).join('')}
                     </div>
                 `;
 
@@ -1991,8 +2911,10 @@
         function initSoundPosition() {
             state.totalExerciseItems = 15;
             const allWords = [];
-            Object.values(WORDS_DB).forEach(soundWords => {
-                allWords.push(...soundWords.filter(w => w.pos));
+            Object.entries(WORDS_DB).forEach(([sound, soundWords]) => {
+                soundWords.filter(w => w.pos).forEach(w => {
+                    allWords.push({ ...w, targetSound: sound });
+                });
             });
 
             const items = getRandomItems(allWords, 15);
@@ -2005,7 +2927,6 @@
                 }
 
                 const word = items[current];
-                const pos = word.pos === 'start' ? 'Na začátku' : word.pos === 'end' ? 'Na konci' : 'Uprostřed';
 
                 const options = [word.pos];
                 const positions = ['start', 'mid', 'end'];
@@ -2017,14 +2938,14 @@
                 const posNames = { start: 'Na začátku', mid: 'Uprostřed', end: 'Na konci' };
 
                 document.getElementById('exerciseContent').innerHTML = `
-                    <div class="instruction-text">Kde je zvuk?</div>
+                    <div class="instruction-text">Kde slyšíš hlásku "${word.targetSound}" ve slově?</div>
                     <div class="word-display">${word.text}</div>
                     <div class="button-group">
-                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="window.checkSoundPosition('${opt}', '${word.pos}', ${i})">${posNames[opt]}</button>`).join('')}
+                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="playSound('click'); window.checkSoundPosition('${opt}', '${word.pos}', ${i})">${posNames[opt]}</button>`).join('')}
                     </div>
                 `;
 
-                speak(`Kde je zvuk v slově ${word.text}?`);
+                speak(`Kde slyšíš hlásku ${word.targetSound} ve slově ${word.text}?`);
             }
 
             window.checkSoundPosition = (selected, correct, idx) => {
@@ -2073,9 +2994,9 @@
                     <div class="word-display">${word.emoji}</div>
                     <div class="instruction-text"style="font-size: 1.2em;">${word.text}</div>
                     <div class="letter-options">
-                        ${shuffled.map((ch, i) => `<button class="letter-btn" onclick="window.selectLetterBuilder(${i}, '${ch}')">${ch}</button>`).join('')}
+                        ${shuffled.map((ch, i) => `<button class="letter-btn" onclick="playSound('click'); window.selectLetterBuilder(${i}, '${ch}')">${ch}</button>`).join('')}
                     </div>
-                    <button class="btn btn-option" style="margin-top: 20px;" onclick="window.checkWordBuilt('${word.text}')">Hotovo! ✓</button>
+                    <button class="btn btn-option" style="margin-top: 20px;" onclick="playSound('click'); window.checkWordBuilt('${word.text}')">Hotovo! ✓</button>
                 `;
 
                 window.selectedLettersBuilder = [];
@@ -2110,14 +3031,16 @@
         }
 
         function initTwisters() {
-            state.totalExerciseItems = 6;
+            state.totalExerciseItems = 8;
             const twisters = [
-                'Střecha střešnice',
-                'Kolo koluje koleje',
-                'Moucha na mach',
-                'Řeka řeší řetězec',
-                'Zvon zvučí zázraky',
-                'Zajíc jezdí zázraky'
+                'Strč prst skrz krk.',
+                'Šel pštros s pštrosicí a pštrosáčaty.',
+                'Tři sta třicet tři stříbrných stříkaček.',
+                'Naolejuj koleje, Jéjo!',
+                'Nenaolejuje-li Julie koleje, naolejuji je já.',
+                'Přišel za mnou jeden Řek a ten mi řekl řecký řek.',
+                'Na řece Otavě chytá ryby Ota.',
+                'Čtyři sta čtyřicet čtyři stříbrných křepelek.'
             ];
 
             let current = 0;
@@ -2129,14 +3052,16 @@
                     return;
                 }
 
+                const twisterText = twisters[current];
                 document.getElementById('exerciseContent').innerHTML = `
                     <div class="instruction-text">Opakuj co nejrychleji:</div>
-                    <div class="twister-text">${twisters[current]}</div>
-                    <button class="btn btn-option" onclick="speak('${twisters[current]}')" style="margin-bottom: 10px;">Slyšet znovu 🔊</button>
-                    <button class="btn btn-option" style="background: linear-gradient(135deg, var(--success) 0%, #00E676 100%);" onclick="window.nextTwister()">Řekl jsem to! 🎤</button>
+                    <div class="twister-text">${twisterText}</div>
+                    <button class="btn btn-option" onclick="playSound('click'); window.replayTwister()" style="margin-bottom: 10px;">Slyšet znovu 🔊</button>
+                    <button class="btn btn-option" style="background: linear-gradient(135deg, var(--success) 0%, #00E676 100%);" onclick="playSound('click'); window.nextTwister()">Řekl jsem to! 🎤</button>
                 `;
 
-                speak(twisters[current], 0.8);
+                window.replayTwister = () => speak(twisterText, 0.8);
+                speak(twisterText, 0.8);
             }
 
             window.nextTwister = () => {
@@ -2173,7 +3098,7 @@
                     <div class="instruction-text">Kolik slabik má slovo?</div>
                     <div class="word-display">${word.text}</div>
                     <div class="button-group">
-                        ${options.map(opt => `<button class="btn btn-option" onclick="window.checkSyllables(${opt}, ${word.syl}, ${opt})">${opt}</button>`).join('')}
+                        ${options.map(opt => `<button class="btn btn-option" onclick="playSound('click'); window.checkSyllables(${opt}, ${word.syl}, ${opt})">${opt}</button>`).join('')}
                     </div>
                 `;
 
@@ -2201,16 +3126,16 @@
         function initRhyming() {
             state.totalExerciseItems = 10;
             const rhymePairs = [
-                { word1: 'kůň', rhymes: ['den', 'sůl', 'hůl'], correct: 'den' },
-                { word1: 'les', rhymes: ['pes', 'řeka', 'mlok'], correct: 'pes' },
-                { word1: 'más', rhymes: ['čas', 'řeka', 'zima'], correct: 'čas' },
-                { word1: 'Auto', rhymes: ['mato', 'ryba', 'strom'], correct: 'mato' },
-                { word1: 'kos', rhymes: ['nos', 'řeka', 'oko'], correct: 'nos' },
-                { word1: 'kolo', rhymes: ['jolo', 'mlk', 'pás'], correct: 'jolo' },
-                { word1: 'ním', rhymes: ['chním', 'řeka', 'pes'], correct: 'chním' },
-                { word1: 'zub', rhymes: ['hub', 'les', 'oko'], correct: 'hub' },
-                { word1: 'lid', rhymes: ['bid', 'sůl', 'les'], correct: 'bid' },
-                { word1: 'les', rhymes: ['pes', 'řeka', 'auto'], correct: 'pes' }
+                { word1: 'pes', rhymes: ['les', 'dům', 'kolo'], correct: 'les' },
+                { word1: 'kos', rhymes: ['nos', 'hrad', 'ryba'], correct: 'nos' },
+                { word1: 'dům', rhymes: ['rum', 'pes', 'stůl'], correct: 'rum' },
+                { word1: 'hrad', rhymes: ['sad', 'nos', 'ryba'], correct: 'sad' },
+                { word1: 'rok', rhymes: ['bok', 'les', 'dům'], correct: 'bok' },
+                { word1: 'den', rhymes: ['len', 'rum', 'kos'], correct: 'len' },
+                { word1: 'nos', rhymes: ['los', 'hrad', 'den'], correct: 'los' },
+                { word1: 'mrak', rhymes: ['drak', 'pes', 'dům'], correct: 'drak' },
+                { word1: 'noc', rhymes: ['moc', 'den', 'rok'], correct: 'moc' },
+                { word1: 'hora', rhymes: ['nora', 'ryba', 'škola'], correct: 'nora' }
             ];
 
             let current = 0;
@@ -2228,7 +3153,7 @@
                     <div class="instruction-text">Co se rýmuje se slovem?</div>
                     <div class="word-display">${pair.word1}</div>
                     <div class="button-group">
-                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="window.checkRhyming('${opt}', '${pair.correct}', ${i})">${opt}</button>`).join('')}
+                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="playSound('click'); window.checkRhyming('${opt}', '${pair.correct}', ${i})">${opt}</button>`).join('')}
                     </div>
                 `;
 
@@ -2259,16 +3184,16 @@
         function initOddOne() {
             state.totalExerciseItems = 10;
             const items = [
-                { items: ['ryba', 'kůň', 'tužka'], odd: 'tužka', reason: 'Tužka se nepohybuje' },
-                { items: ['jablko', 'hruška', 'auta'], odd: 'auta', reason: 'Auta nejsou ovoce' },
-                { items: ['červená', 'velká', 'stůl'], odd: 'stůl', reason: 'Stůl není barva' },
-                { items: ['plavat', 'skákat', 'modrá'], odd: 'modrá', reason: 'Modrá není činnost' },
-                { items: ['sníh', 'led', 'oheň'], odd: 'oheň', reason: 'Oheň není ledová' },
-                { items: ['sůl', 'cukr', 'stůl'], odd: 'stůl', reason: 'Stůl se nejí' },
-                { items: ['zvon', 'zvuk', 'ticho'], odd: 'ticho', reason: 'Ticho není zvuk' },
-                { items: ['hora', 'řeka', 'dům'], odd: 'dům', reason: 'Dům není přírodní' },
-                { items: ['jídlo', 'voda', 'skříň'], odd: 'skříň', reason: 'Skříň se nejí' },
-                { items: ['léto', 'zima', 'růže'], odd: 'růže', reason: 'Růže není roční doba' }
+                { items: ['pes', 'kočka', 'stůl'], odd: 'stůl', reason: 'Stůl není zvíře' },
+                { items: ['jablko', 'hruška', 'auto'], odd: 'auto', reason: 'Auto není ovoce' },
+                { items: ['červená', 'modrá', 'židle'], odd: 'židle', reason: 'Židle není barva' },
+                { items: ['běhat', 'skákat', 'lampa'], odd: 'lampa', reason: 'Lampa není činnost' },
+                { items: ['sníh', 'led', 'oheň'], odd: 'oheň', reason: 'Oheň není studený' },
+                { items: ['tričko', 'kalhoty', 'talíř'], odd: 'talíř', reason: 'Talíř není oblečení' },
+                { items: ['kytara', 'buben', 'kniha'], odd: 'kniha', reason: 'Kniha není nástroj' },
+                { items: ['hora', 'řeka', 'televize'], odd: 'televize', reason: 'Televize není v přírodě' },
+                { items: ['zmrzlina', 'dort', 'bota'], odd: 'bota', reason: 'Bota se nejí' },
+                { items: ['léto', 'zima', 'strom'], odd: 'strom', reason: 'Strom není roční období' }
             ];
 
             let current = 0;
@@ -2285,7 +3210,7 @@
                 document.getElementById('exerciseContent').innerHTML = `
                     <div class="instruction-text">Co tam nepatří?</div>
                     <div class="button-group">
-                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="window.checkOddOne('${opt}', '${item.odd}', ${i})">${opt}</button>`).join('')}
+                        ${shuffled.map((opt, i) => `<button class="btn btn-option" onclick="playSound('click'); window.checkOddOne('${opt}', '${item.odd}', ${i})">${opt}</button>`).join('')}
                     </div>
                 `;
 
@@ -2350,24 +3275,90 @@
             document.addEventListener('click', unlockHandler, { once: true });
 
             showSplash();
+            createSplashBubbles();
+            createSplashDino();
         });
 
+        
+        function buttonClick(callback) {
+            playSound('click');
+            if (typeof callback === 'function') {
+                callback();
+            }
+        }
+
         function showSplash() {
+            const hasState = loadState();
             document.getElementById('splashScreen').style.display = 'flex';
             setTimeout(() => {
                 document.getElementById('splashScreen').classList.add('splash-exit');
                 setTimeout(() => {
                     document.getElementById('splashScreen').style.display = 'none';
-                    if (state.childName) {
+                    if (hasState && state.childName) {
                         renderHeader();
                         renderAdventurePath();
                         showScreen('homeScreen');
+                        speak(`Ahoj ${state.childName}! Vítej zpátky!`);
                     } else {
                         showScreen('onboardingScreen');
                     }
                 }, 500);
             }, 2500);
         }
+
+        function createSplashBubbles() {
+            const splashScreen = document.getElementById('splashScreen');
+            if (!splashScreen) return;
+            
+            for (let i = 0; i < 8; i++) {
+                const bubble = document.createElement('div');
+                bubble.style.position = 'absolute';
+                bubble.style.pointerEvents = 'none';
+                bubble.style.borderRadius = '50%';
+                bubble.style.border = '2px solid rgba(255, 255, 255, 0.4)';
+                
+                const size = 20 + Math.random() * 40;
+                bubble.style.width = size + 'px';
+                bubble.style.height = size + 'px';
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.bottom = '-' + size + 'px';
+                
+                const duration = 3 + Math.random() * 2;
+                const offset = (Math.random() - 0.5) * 100;
+                bubble.style.setProperty('--bubble-offset', offset + 'px');
+                bubble.style.animation = `floatingBubble ${duration}s ease-in-out infinite`;
+                bubble.style.animationDelay = Math.random() * duration + 's';
+                
+                splashScreen.appendChild(bubble);
+            }
+        }
+
+        function createSplashDino() {
+            const egg = document.querySelector('.splash-egg');
+            if (!egg) return;
+            
+            // After wobble, crack the egg
+            setTimeout(() => {
+                egg.style.animation = 'eggCrack 0.6s ease-out forwards';
+                
+                // Hide the egg after crack
+                setTimeout(() => {
+                    egg.style.display = 'none';
+                    
+                    // Show the dino bouncing
+                    const dino = document.createElement('div');
+                    dino.textContent = '🦕';
+                    dino.style.fontSize = '120px';
+                    dino.style.animation = 'dinoAppear 0.4s ease-out forwards, dinoBounce 0.8s ease-in-out 0.4s';
+                    
+                    const splashContent = document.querySelector('.splash-content');
+                    if (splashContent) {
+                        splashContent.parentElement.insertBefore(dino, splashContent);
+                    }
+                }, 400);
+            }, 2000);
+        }
+
     </script>
 </body>
 </html>
